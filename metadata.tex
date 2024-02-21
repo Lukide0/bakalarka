@@ -58,16 +58,25 @@ vám nosil pizzu a vařil čaj apod.)}
 \xxx{Abstract.}
 }
 
-% 3 až 5 klíčových slov (doporučeno), každé uzavřeno ve složených závorkách.
+% 3 až 5 klíčových slov (doporučeno) oddělených \sep
 % Hodí se pro nalezení práce podle tématu.
-\def\Keywords{%
-\xxx{{klíčová} {slova}}
+\def\ThesisKeywords{%
+\xxx{klíčové slovo\sep složitější fráze}
 \X{obvykle 3 až 5 klíčových slov nebo sousloví}
 }
 
-\def\KeywordsEN{
-\xxx{{key} {words}}
+\def\ThesisKeywordsEN{
+\xxx{key\sep words}
 }
+
+% Pokud některá z položek metadat obsahuje TeXové řídící sekvence, je potřeba
+% dodat i verzi v obyčejném textu, která se objeví v metadatech formátu XMP
+% zabudovaných do výstupního souboru PDF. Pokud si nejste jistí, prohlédněte si
+% vygenerovaný soubor thesis.xmpdata.
+\def\ThesisAuthorXMP{\ThesisAuthor}
+\def\ThesisTitleXMP{\ThesisTitle}
+\def\ThesisKeywordsXMP{\ThesisKeywords}
+\def\AbstractXMP{\Abstract}
 
 % Máte-li dlouhý abstrakt a nechceme se mu vejít na informační stranu,
 % můžete použít toto nastavení ke zmenšení písma informační strany.
