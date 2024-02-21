@@ -1,12 +1,13 @@
 %%% Titulní strana práce a další povinné informační strany
 
 %%% Nápisy na přední straně desek
+%%% Pokud je práce ve slovenštině, tato desky mají být česky.
 
 \ifx\ThesisType\TypePhD
 
 \pagestyle{empty}
 \hypersetup{pageanchor=false}
-\XXX{Přední strana pevných desek vazby. Není součástí elektronické verze práce.}
+\XXX{Přední strana pevných desek vazby. Není součástí elektronické verze práce. Je česky i pro práce ve slovenštině.}
 \begin{center}
 
 \large
@@ -36,6 +37,7 @@ Matematicko-fyzikální fakulta
 \fi
 
 %%% Titulní strana práce
+%%% Pokud je práce ve slovenštině, tato strana zůstává česky.
 
 \pagestyle{empty}
 \hypersetup{pageanchor=false}
@@ -43,6 +45,8 @@ Matematicko-fyzikální fakulta
 \begin{center}
 
 \centerline{\mbox{\includegraphics[width=166mm]{img/logo-cs.pdf}}}
+
+\XOverlap{U~prací ve slovenštině je tato strana česky.}
 
 \vspace{-8mm}
 \vfill
@@ -77,12 +81,16 @@ Praha \YearSubmitted
 \newpage
 
 %%% Strana s čestným prohlášením k práci
+%%% Pokud je práce ve slovenštině, tato strana zůstává česky.
 
 \openright
 \hypersetup{pageanchor=true}
 \pagestyle{plain}
 \pagenumbering{roman}
 \vglue 0pt plus 1fill
+
+\XXX{U~prací ve slovenštině je toto prohlášení česky.}
+\bigskip
 
 \noindent
 Prohlašuji, že jsem tuto \ThesisTypeAccusative{} práci vypracoval(a) samostatně a výhradně
@@ -138,6 +146,8 @@ Abstrakt:
 
 Klíčová slova:
 {\def\sep{\unskip, }\ThesisKeywords}
+
+\XXX{U~prací ve slovenštině je tato tabulka česky.}
 
 \vss}\nobreak\vbox to 0.49\vsize{
 \setlength\parindent{0mm}
