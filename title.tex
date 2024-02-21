@@ -1,7 +1,8 @@
 %%% Titulní strana práce a další povinné informační strany
 
-%%% SPECIMEN
 %%% Nápisy na přední straně desek
+
+\ifx\ThesisType\TypePhD
 
 \pagestyle{empty}
 \hypersetup{pageanchor=false}
@@ -17,17 +18,17 @@ Matematicko-fyzikální fakulta
 
 \vfill
 
-{\huge\bf BAKALÁŘSKÁ PRÁCE}
+{\huge\bf\ThesisTypeTitle}
 
 \vfill
 
-\hbox to \hsize{\RokOdevzdani\hfil \AutorPrace}
+\hbox to \hsize{\YearSubmitted\hfil \ThesisAuthor}
 
 \end{center}
 
 \newpage\openright
 
-%%% NEMICEPS
+\fi
 
 %%% Titulní strana práce
 
@@ -41,45 +42,34 @@ Matematicko-fyzikální fakulta
 \vspace{-8mm}
 \vfill
 
-{\bf\Large BAKALÁŘSKÁ PRÁCE}
+{\bf\Large\ThesisTypeTitle}
 
 \vfill
 
-{\LARGE\AutorPrace}
+{\LARGE\ThesisAuthor}
 
 \vspace{15mm}
 
-{\LARGE\bfseries\NazevPrace}
+{\LARGE\bfseries\ThesisTitle}
 
 \vfill
 
-\Katedra
+\Department
 
 \vfill
 
 {
 \centerline{\vbox{\halign{\hbox to 0.45\hsize{\hfil #}&\hskip 0.5em\parbox[t]{0.45\hsize}{\raggedright #}\cr
-Vedoucí bakalářské práce:&\Vedouci \cr
-\noalign{\vspace{2mm}}
-Studijní program:&\StudijniProgram \cr
-\noalign{\vspace{2mm}}
-Studijní obor:&\StudijniObor \cr
+Vedoucí \ThesisTypeGenitive{} práce:&\Supervisor \cr
 }}}}
 
 \vfill
 
-% Zde doplňte rok
-Praha \RokOdevzdani
+Praha \YearSubmitted
 
 \end{center}
 
 \newpage
-
-%%% NOPHD
-%%% Následuje vevázaný list -- kopie podepsaného "Zadání bakalářské práce".
-%%% Toto zadání NENÍ součástí elektronické verze práce, nescanovat.
-\XXX{Vevázaný list s~kopií podepsaného \uv{Zadání bakalářské práce}. Toto zadání \emph{není} součástí elektronické verze, nescanovat!}
-%%% PHDNO
 
 %%% Strana s čestným prohlášením k bakalářské práci
 
@@ -90,7 +80,7 @@ Praha \RokOdevzdani
 \vglue 0pt plus 1fill
 
 \noindent
-Prohlašuji, že jsem tuto bakalářskou práci vypracoval(a) samostatně a výhradně
+Prohlašuji, že jsem tuto \ThesisTypeAccusative{} práci vypracoval(a) samostatně a výhradně
 s~použitím citovaných pramenů, literatury a dalších odborných zdrojů.
 Tato práce nebyla využita k získání jiného nebo stejného titulu.
 
@@ -116,62 +106,66 @@ V \hbox to 6em{\dotfill} dne \hbox to 6em{\dotfill}
 \openright
 
 \noindent
-\Podekovani
+\Dedication
 
 \newpage
 
 %%% Povinná informační strana bakalářské práce
 
 \openright
+{\InfoPageFont
 
 \vbox to 0.5\vsize{
 \setlength\parindent{0mm}
 \setlength\parskip{5mm}
 
 Název práce:
-\NazevPrace
+\ThesisTitle
 
 Autor:
-\AutorPrace
+\ThesisAuthor
 
-\TypPracoviste:
-\Katedra
+\DeptType:
+\Department
 
 Vedoucí bakalářské práce:
-\Vedouci, \KatedraVedouciho
+\Supervisor, \SupervisorsDepartment
 
 Abstrakt:
-\Abstrakt
+\Abstract
 
 Klíčová slova:
-\KlicovaSlova
+\Keywords
 
-\XXX{Informace o~práci se musí objevit i v~metadatech PDF. Přečtěte si v~souboru {\tt README}, jak se to dělá.}
 \vss}\nobreak\vbox to 0.49\vsize{
 \setlength\parindent{0mm}
 \setlength\parskip{5mm}
 
 Title:
-\NazevPraceEN
+\ThesisTitleEN
 
 Author:
-\AutorPrace
+\ThesisAuthor
 
-\TypPracovisteEN:
-\KatedraEN
+\DeptTypeEN:
+\DepartmentEN
 
 Supervisor:
-\Vedouci, \KatedraVedoucihoEN
+\Supervisor, \SupervisorsDepartmentEN
 
 Abstract:
-\AbstraktEN
+\AbstractEN
 
 Keywords:
-\KlicovaSlovaEN
+\KeywordsEN
 
 \vss}
 
+}
+
 \newpage
+
+%%% Další stránky budeme číslovat
 
 \openright
 \pagestyle{plain}

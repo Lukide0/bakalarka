@@ -1,0 +1,76 @@
+%%% Vyplňte prosím základní údaje o závěrečné práci.
+%%% Automaticky se pak vloží na všechna místa, kde jsou potřeba.
+
+% Druh práce:
+%	"bc" pro bakalářskou
+%	"mgr" pro diplomovou
+%	"phd" pro disertační
+%	"rig" pro rigorózní
+\def\ThesisType{bc}
+
+% Název práce v jazyce práce (přesně podle zadání)
+\def\ThesisTitle{\xxx{Název práce} \X{přesně podle zadání}}
+
+% Název práce v angličtině
+\def\ThesisTitleEN{\xxx{Thesis title} \X{přesný překlad do angličtiny}}
+
+% Jméno autora (vy)
+\def\ThesisAuthor{\xxx{Jméno Příjmení}}
+
+% Rok odevzdání
+\def\YearSubmitted{\xxx{ROK}}
+
+% Název katedry nebo ústavu, kde byla práce oficiálně zadána
+% (dle Organizační struktury MFF UK, případně plný název pracoviště mimo MFF)
+\def\Department{\xxx{Název katedry nebo ústavu} \X{dle organizační struktury MFF UK}}
+\def\DepartmentEN{\xxx{Name of the department}}
+
+% Jedná se o katedru (department) nebo o ústav (institute)?
+\def\DeptType{\xxx{Department}}
+\def\DeptTypeEN{Department}
+
+% Vedoucí práce: Jméno a příjmení s~tituly
+\def\Supervisor{\xxx{Vedoucí práce} \X{s~tituly}}
+
+% Pracoviště vedoucího (opět dle Organizační struktury MFF)
+\def\SupervisorsDepartment{\xxx{katedra}}
+\def\SupervisorsDepartmentEN{\xxx{department}}
+
+% Studijní program
+\def\StudyProgramme{\xxx{studijní program}}
+
+% Nepovinné poděkování (vedoucímu práce, konzultantovi, tomu, kdo
+% vám nosil pizzu a vařil čaj apod.)
+\def\Dedication{%
+\xxx{Poděkování.}
+\X{Nepovinné poděkování (vedoucímu práce, konzultantovi, tomu, kdo
+vám nosil pizzu a vařil čaj apod.)}
+}
+
+% Abstrakt (doporučený rozsah cca 80-200 slov; nejedná se o zadání práce)
+\def\Abstract{%
+\xxx{Abstrakt.}
+\X{doporučeno cca 80--200 slov; nejedná se o~zadání práce!}
+}
+
+% Anglická verze abstraktu
+\def\AbstractEN{%
+\xxx{Abstract.}
+}
+
+% 3 až 5 klíčových slov (doporučeno), každé uzavřeno ve složených závorkách.
+% Hodí se pro nalezení práce podle tématu.
+\def\Keywords{%
+\xxx{{klíčová} {slova}}
+\X{obvykle 3 až 5 klíčových slov nebo sousloví}
+}
+
+\def\KeywordsEN{
+\xxx{{key} {words}}
+}
+
+% Máte-li dlouhý abstrakt a nechceme se mu vejít na informační stranu,
+% můžete použít toto nastavení ke zmenšení písma informační strany.
+% (Uvažte nicméně zkrácení abstraktu, to je často lepší.)
+\def\InfoPageFont{}
+%\def\InfoPageFont{\small}  % odkomentujte pro zmenšení písma

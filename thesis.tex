@@ -65,69 +65,16 @@
 \def\XXX#1{\par\smallskip\noindent \textcolor{red}{[#1]}}
 %% NEMICEPS
 
-%%% Údaje o práci
-
-% Název práce v jazyce práce (přesně podle zadání)
-\def\NazevPrace{Název práce \X{přesně podle zadání}}
-
-% Název práce v angličtině
-\def\NazevPraceEN{Name of thesis \X{přesný překlad do angličtiny}}
-
-% Jméno autora
-\def\AutorPrace{Jméno Příjmení}
-
-% Rok odevzdání
-\def\RokOdevzdani{ROK}
-
-% Název katedry nebo ústavu, kde byla práce oficiálně zadána
-% (dle Organizační struktury MFF UK, případně plný název pracoviště mimo MFF)
-\def\Katedra{Název katedry nebo ústavu \X{dle organizační struktury MFF UK}}
-\def\KatedraEN{Name of the department}
-
-% Jedná se o katedru (department) nebo o ústav (institute)?
-\def\TypPracoviste{Katedra}
-\def\TypPracovisteEN{Department}
-
-% Vedoucí práce: Jméno a příjmení s~tituly
-\def\Vedouci{Vedoucí práce \X{s~tituly}}
-
-% Pracoviště vedoucího (opět dle Organizační struktury MFF)
-\def\KatedraVedouciho{katedra}
-\def\KatedraVedoucihoEN{department}
-
-% Studijní program a obor
-\def\StudijniProgram{studijní program}
-\def\StudijniObor{studijní obor}
-
-% Nepovinné poděkování (vedoucímu práce, konzultantovi, tomu, kdo
-% zapůjčil software, literaturu apod.)
-\def\Podekovani{%
-Poděkování.
-}
-
-% Abstrakt (doporučený rozsah cca 80-200 slov; nejedná se o zadání práce)
-\def\Abstrakt{%
-Abstrakt. \X{doporučeno cca 80--200 slov; nejedná se o~zadání práce}
-}
-\def\AbstraktEN{%
-Abstract.
-}
-
-% 3 až 5 klíčových slov (doporučeno), každé uzavřeno ve složených závorkách
-\def\KlicovaSlova{%
-{klíčová} {slova} \X{obvykle 3 až~5 klíčových slov či frází}
-}
-\def\KlicovaSlovaEN{%
-{key} {words}
-}
-
 %% Balíček hyperref, kterým jdou vyrábět klikací odkazy v PDF,
 %% ale hlavně ho používáme k uložení metadat do PDF (včetně obsahu).
 %% Většinu nastavítek přednastaví balíček pdfx.
 \hypersetup{unicode}
 \hypersetup{breaklinks=true}
 
-%% Definice různých užitečných maker (viz popis uvnitř souboru)
+% Meta-data o práci (je nutno upravit)
+\include{metadata.tex}
+
+% Definice různých užitečných maker (viz popis uvnitř souboru)
 \include{macros}
 
 %% Titulní strana a různé povinné informační strany
@@ -164,11 +111,11 @@ Abstract.
 \chapwithtoc{Seznam použitých zkratek}
 \XXX{U~matematických prací může být lepší přemístit seznam zkratek na začátek práce.}
 
-%% PHDONLY
 %%% Součástí doktorských prací musí být seznam vlastních publikací
+\ifx\ThesisType\TypePhD
 \chapwithtoc{Seznam publikací}
 \XXX{Součástí doktorských prací musí být seznam vlastních publikací.}
-%% ONLYPHD
+\fi
 
 %%% Přílohy k bakalářské práci, existují-li. Každá příloha musí být alespoň jednou
 %%% odkazována z vlastního textu práce. Přílohy se číslují.
