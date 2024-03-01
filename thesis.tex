@@ -37,12 +37,14 @@
 %% Přepneme na českou sazbu a fonty Latin Modern
 \usepackage[czech]{babel}
 \usepackage{lmodern}
-% Nutno odkomentovat, pokud nepoužíváte LuaLaTeX
-%\usepackage[T1]{fontenc}
-%\usepackage{textcomp}
 
-%% Použité kódování znaků: moderní TeXy používají UTF-8
+% Pokud nepouživáme LuaTeX, je potřeba ještě nastavit kódování znaků
+\usepackage{iftex}
+\ifpdftex
 \usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\fi
 
 %%% Další užitečné balíčky (jsou součástí běžných distribucí LaTeXu)
 \usepackage{amsmath}        % rozšíření pro sazbu matematiky
