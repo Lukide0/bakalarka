@@ -9,6 +9,9 @@
 %%% Vytvoření seznamu literatury. Pozor, pokud jste necitovali ani jednu
 %%% položku, seznam se automaticky vynechá.
 
+% Dovolíme položkám trochu vyčuhovat přes pravý okraj.
+\def\bibfont{\hfuzz=2pt}
+
 \printbibliography[heading=bibintoc,title=Literatura]
 
 %%% Kdybyste chtěli bibliografii vytvářet ručně (bez biblatexu), lze to udělat
