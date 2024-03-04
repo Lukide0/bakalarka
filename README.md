@@ -44,7 +44,7 @@ Elektronická podoba práce, kterou odevzdáváte do SISu, musí být povinně
 ve formátu PDF/A-1a nebo -2u. Tato šablona vytváří PDF/A-2u pomocí balíčku
 [pdfx](https://www.ctan.org/tex-archive/macros/latex/contrib/pdfx). Kdyby
 byl ve vaší instalaci TeXu tento balíček zastaralý nebo nefunkční, stáhněte
-si ho raději samostatně a rozbalte do adresáře tex/pdfx/.
+si ho raději samostatně a rozbalte do adresáře `tex/pdfx/`.
 
 ### Overleaf
 
