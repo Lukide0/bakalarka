@@ -120,7 +120,7 @@ V \hbox to 6em{\dotfill} dne \hbox to 6em{\dotfill}
 \openright
 {\InfoPageFont
 
-\vbox to 0.5\vsize{
+\vtop to 0.5\vsize{
 \setlength\parindent{0mm}
 \setlength\parskip{5mm}
 
@@ -142,7 +142,10 @@ Abstrakt:
 Klíčová slova:
 {\def\sep{\unskip, }\ThesisKeywords}
 
-\vss}\nobreak\vbox to 0.49\vsize{
+\vfil
+}
+
+\vtop to 0.49\vsize{
 \setlength\parindent{0mm}
 \setlength\parskip{5mm}
 
@@ -164,7 +167,8 @@ Abstract:
 Keywords:
 {\def\sep{\unskip, }\ThesisKeywordsEN}
 
-\vss}
+\vfil
+}
 
 }
 
