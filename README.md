@@ -6,8 +6,10 @@ Toto je šablona pro sazbu bakalářských, diplomových, dizertačních
 a rigorozních prací na MFF UK v LaTeXu.
 
 Povinné náležitosti úpravy závěrečných prací jsou dány opatřeními děkana
-č. 26/2023 a 27/2023 a opatřením rektora č. 72/2017. Mimo to existují ještě
-další doporučení -- ta najdete v souboru FIXME: doplnit odkaz na specimen.pdf.
+č. [26/2023](https://www.mff.cuni.cz/cs/vnitrni-zalezitosti/predpisy/opatreni-dekana/opatreni-dekana-c-26-2023)
+a [27/2023](https://www.mff.cuni.cz/cs/vnitrni-zalezitosti/predpisy/opatreni-dekana/opatreni-dekana-c-27-2023)
+a opatřením rektora č. [72/2017](https://cuni.cz/UK-8701.html).
+Mimo to existují ještě další doporučení -- ta najdete v souboru FIXME: doplnit odkaz na specimen.pdf.
 Tento formát pro LaTeX se jimi řídí a snaží se důležité věci připomínat
 komentáři. Přesto si raději celá pravidla přečtěte.
 
