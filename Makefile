@@ -1,10 +1,19 @@
-all: thesis.pdf abstract-cs.pdf abstract-en.pdf
+BUILD_DIR=build
+DOCS=thesis abstract-cs abstract-en
+DOCS_PDF=$(DOCS:%=$(BUILD_DIR)/%.pdf)
 
-%.pdf: force
-	latexmk $*.tex
+all: $(DOCS_PDF)
+
+$(BUILD_DIR)/%.pdf: %.tex FORCE | $(BUILD_DIR)/chapters 
+	latexmk -outdir=$(BUILD_DIR) -auxdir=$(BUILD_DIR) $<
+
+$(BUILD_DIR)/chapters:
+	mkdir -p $@
 
 clean:
-	rm -rf tmp
-	rm -f thesis.pdf abstract.pdf abstract-cs.pdf abstract-en.pdf
+	latexmk -C
+	rm -rf $(BUILD_DIR)
 
-.PHONY: force all clean
+FORCE:
+
+.PHONY: all clean FORCE

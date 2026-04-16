@@ -1,0 +1,26 @@
+\chapter{Git}
+
+Systém Git je v současnosti nejrozšířenějším verzovacím systémem, se kterým se setkáváme při vývoji softwaru.
+Na rozdíl od jiných verzovacích systémů Git ukládá stav celého souborového systému, nikoli pouze změny jednotlivých souborů.
+Soubory sledované Gitem se mohou nacházet ve třech různých stavech: modified, staged nebo committed.
+
+Git používá adresář \texttt{.git}, který slouží jako databáze typu klíč-hodnota.
+Klíčem je zpravidla kontrolní součet (nejčastěji SHA-1), přičemž první dva znaky určují název adresáře a zbývající znaky název souboru.
+Každý objekt v Gitu je identifikován pomocí kontrolního součtu (SHA-1 nebo SHA-256) a je ukládán do adresáře \texttt{.git/objects}.
+Jedním z typů objektů je blob, který obsahuje pouze velikost a obsah souboru.
+Dalším typem objektu je strom (tree), který se podobá adresáři v souborovém systému.
+Obsahuje kontrolní součty odkazující na jednotlivé soubory (blob) a podstromy.
+Dalším typem jsou commity, což jsou objekty obsahující kontrolní součet stromu, odkaz na předchozí commit a další informace, jako je zpráva, datum nebo autor.
+Na rozdíl od stromů umožňují commity vytvářet historii.
+Pokud objekt nemá žádnou referenci, označuje se jako dangling object. Takové objekty nejsou dosažitelné z žádné reference a mohou být z databáze postupně odstraněny.
+
+Jednou z nejdůležitějších součástí Gitu jsou reference, pomocí nichž Git určuje aktuální stav pracovního adresáře.
+Reference se nacházejí ve složce \texttt{.git/refs} a obvykle se jedná o textové soubory obsahující kontrolní součet objektu. 
+Díky nim lze jednotlivé commity pojmenovat a snadno s nimi pracovat.
+Typickým příkladem referencí jsou větve, které jsou reprezentovány textovými soubory ve složce \texttt{.git/refs/heads}.
+Větev je tedy pouze pojmenovaná reference na commit.
+Informace o aktuální větvi je uložena v souboru \texttt{.git/HEAD}, který obsahuje její název.
+Dalším typem referencí jsou tagy. Ty se podobají commitům, ale místo stromu odkazují na konkrétní commit. 
+Tagy jsou neměnné a slouží k pojmenování významných commitů. 
+Typickým příkladem jejich využítí je verzování softwaru, kdy jednotlivé verze jsou označeny tagy.
+

@@ -1,0 +1,22 @@
+\chapter*{Úvod}
+\addcontentsline{toc}{chapter}{Úvod}
+
+Při vývoji softwaru používáme verzovací systém, který nám umožňuje nahlížet na změny a dále s nimi pracovat.
+Konkrétně se v našem případě jedná o nástroj Git.
+Při práci s nástrojem Git usilujeme o přehlednou historii, která nám usnadňuje další práci.
+Většinou pracujeme na samostatné větvi, abychom při práci v týmu nemuseli často řešit konflikty.
+Historii takové větve můžeme upravovat pomocí řady příkazů, přičemž jedním z nejpoužívanějším je příkaz \texttt{rebase}.
+Tento příkaz má možnost spuštění v interaktivním režimu, kdy je uživateli poskytnut soubor \texttt{todo}, ve kterém lze upravovat historii commitů. 
+
+Pro Git existuje mnoho nástrojů, které usnadňují práci s tímto systémem. Většina z nich se zaměřuje na běžné operace, jako je vytváření commitů nebo řešení slučovacích konfliktů.
+Pro práci se souborem \texttt{todo} však existují nástroje, které pouze nabízejí stejné funkce jako manuální úprava tohoto souboru.
+Některé nástroje navíc umožňují pouze zobrazování commitů.
+Pokud bychom chtěli pouze slučovat nebo zahazovat jednotlivé commity, vystačili bychom si s běžným textovým editorem.
+Přeuspořádání commitů však může vést ke vzniku konfliktů, které tyto nástroje nedokáží zobrazit, a tak se uživatel po delší práci může setkat s větším množství konfliktů.
+Další užitečnou operací může být rozdělení jednoho commitu na více menších, což nelze jednoduše pomocí \texttt{rebase} provést.
+Některé nástroje sice tuto funkcionalitu nabízejí, avšak nikoli v práci s \texttt{rebase}.
+
+Cílem této práce je navrhnout a implementovat grafickou aplikaci pro práci s histrorií gitové větve, která umožní uživateli přeuspořádání, rozdělování, slučování commitů a úpravu jejich zpráv.
+V této práci nejprve vysvětlíme princip fungování systému Git a představíme existující nástroje usnadňující práci s ním.
+Následně se budeme věnovat návrhu a implementace aplikace. Dále následuje kompletní dokumentace, a to jak programátorská, tak uživatelská.
+Práci uzavírá kapitola Závěr, ve které shrneme výslednou aplikaci a navrhneme možnosti jejího dalšího rozšíření.
