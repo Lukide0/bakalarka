@@ -1,1 +1,38 @@
 \chapter{Implementace}
+
+Aplikace pracuje se systémem Git, a proto se nabízí několik možností, jak s ním komunikovat.
+První možností je přímé volání příkazů Gitu.
+Nevýhodou tohoto přístupu je nutnost, aby byl Git dostupný z libovolného adresáře, a zároveň potřeba zpracovávat textový výstup jednotlivých příkazů.
+Druhou možností je přímá práce se soubory repozitáře a implementace vybrané funkcionality Gitu.
+Nevýhodou tohoto řešení je nutnost zajištění kompatibility s různými verzemi Gitu a následná údržba vlastní implementace.
+Poslední možností je využití existující implementace LibGit2, která je napsána v jazyce C.
+Jedná se o knihovnu využívanou řadou již zmíněných nástrojů a umožňující provádět některé operace přímo v paměti namísto práce se souborovým systémem.
+
+Pro implementaci aplikace byl zvolen jazyk C++, jelikož poskytuje funkcionality usnadňující vývoj a zároveň nabízí širokou podporu grafických knihoven.
+Pro tvorbu grafického rozhraní připadaly v úvahu knihovny Qt, GTK nebo wxWidgets. 
+Zvolena byla knihovna Qt, především díky své stabilitě, rozsáhlé komunitě a kvalitní dokumentaci.
+Qt zároveň poskytuje vývojové prostředí umožňující grafický návrh uživatelského rozhraní.
+Toto prostředí však generuje C++ kód, který by bylo nutné často upravovat.
+Z tohoto důvodu nebylo využito.
+
+Prvním problémem při implementaci aplikace pro práci s rebase je samotný průběh této operace.
+Git při spuštění interaktivního rebase otevře editor s argumentem obsahujícím cestu k souboru \texttt{todo}.
+Pokud editor neexistuje nebo skončí s nenulovým návratovým kódem, je operace rebase přerušena.
+V opačném případě Git vykoná postupně příkazy v souboru \texttt{todo}.
+
+Použitý editor je určen buď v konfiguraci Gitu nebo proměnnou prostředí \texttt{GIT\_SEQUENCE\_EDITOR}.
+Řešením tohoto problému je nastavení této proměnné na naši aplikaci, která následně obdrží cestu k souboru \texttt{todo} jako argument.
+Operaci rebase lze přerušit několika způsoby a to buď pomocí příkazu \texttt{git rebase --abort} nebo ukončením editoru s nenulovým návratovým kódem.
+Jelikož aplikace využívá knihovnu LibGit2, není možné přímo zavolat příkaz \texttt{git rebase --abort}, a proto je operace ukončena právě návratovým kódem editoru.
+To způsobí přerušení rebase a Git následně zobrazí informaci o chybovém ukončení editoru.
+
+Aby bylo možné pracovat s jednotlivými příkazy uloženými v souboru \texttt{todo}, je nutné tento soubor zpracovat a vytvořit vhodnou reprezentaci.
+Tato reprezentace by měla umožňovat efektivní přeuspořádávání prvků bez nutnosti jejich destrukce, stejně jako vkládání a odebírání prvků bez realokace paměti.
+Z těchto požadavků vyplývá, že vhodnou datovou strukturou je spojový seznam (linked list).
+Standardní implementace \texttt{std::list} v jazyce C++ však neumožňuje požadované operace bez volání destruktorů, a proto bylo nutné implementovat vlastní variantu spojového seznamu.
+Při návrhu vlastní implementace existovaly dvě možnosti.
+První možností bylo oddělení dat uzlu a samotných dat akce.
+Druhá možnost spočívala v tom, že data akce přímo obsahují informace potřebné pro propojení uzlů seznamu.
+Druhá varianta byla zvolena z důvodu menšího počtu alokací paměti a jednodušší práce s daty.
+Každá akce navíc potřebuje přístup k předchozí akci, což je v této reprezentaci realizováno pomocí odkazu na předchozí uzel seznamu.
+
