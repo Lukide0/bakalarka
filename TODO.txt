@@ -1,0 +1,12 @@
+- Git
+    - obrazky
+- Nástroje
+    - tabulka
+    - rozepsat více
+- Implementace
+    - obrazky
+    - algoritmy
+    - rozepsat a dokončit
+- Uživatelká dokumentace
+- Dev documentace
+- Závěr
