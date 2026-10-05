@@ -11,18 +11,20 @@ Jedním z typů objektů je blob, který obsahuje pouze velikost a obsah souboru
 Dalším typem objektu je strom (tree), který se podobá adresáři v souborovém systému.
 Obsahuje kontrolní součty odkazující na jednotlivé soubory (blob) a podstromy.
 Dalším typem jsou commity, což jsou objekty obsahující kontrolní součet stromu, odkaz na předchozí commit a další informace, jako je zpráva, datum nebo autor.
-Na rozdíl od stromů umožňují commity vytvářet historii.
-Pokud objekt nemá žádnou referenci, označuje se jako dangling object. Takové objekty nejsou dosažitelné z žádné reference a mohou být z databáze postupně odstraněny.
+Na rozdíl od stromů umožňují commity vytvářet historii díky odkazu na předchůdce.
+Pokud objekt není využít, tedy žádný objekt jej obsahuje nebo nemá žádnou referenci, označuje se jako dangling object.
+Takové objekty nejsou dosažitelné z žádné reference a mohou být z databáze postupně odstraněny.
 
 Jednou z nejdůležitějších součástí Gitu jsou reference, pomocí nichž Git určuje aktuální stav pracovního adresáře.
 Reference se nacházejí ve složce \texttt{.git/refs} a obvykle se jedná o textové soubory obsahující kontrolní součet objektu. 
-Díky nim lze jednotlivé commity pojmenovat a snadno s nimi pracovat.
+Díky nim lze jednotlivé commity pojmenovat a nemusíme tedy pracovat s kontrolními součty commitů.
 Typickým příkladem referencí jsou větve, které jsou reprezentovány textovými soubory ve složce \texttt{.git/refs/heads}.
 Větev je tedy pouze pojmenovaná reference na commit.
 Informace o aktuální větvi je uložena v souboru \texttt{.git/HEAD}, který obsahuje její název.
-Dalším typem referencí jsou tagy. Ty se podobají commitům, ale místo stromu odkazují na konkrétní commit. 
-Tagy jsou neměnné a slouží k pojmenování významných commitů. 
-Typickým příkladem jejich využítí je verzování softwaru, kdy jednotlivé verze jsou označeny tagy.
+Dalším typem referencí jsou tagy.
+Dalším typem referencí jsou štítky (tag), které se podobají commitům, ale místo stromu odkazují na konkrétní commit.
+Štítky jsou neměnné a slouží k pojmenování významných commitů. 
+Typickým použitím je verzování softwaru, kdy jednotlivé verze jsou označeny štítky.
 
 \section{Rebase}
 
