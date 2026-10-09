@@ -1,9 +1,105 @@
 \chapter{Nástroje pro práci s Gitem}
+\label{chap:tools}
 
-Pro git existuje mnoho nástrojů mnoho z nich jsou placené nebo má placené funkcionality.
-Mnoho editorů podporuje práci s gitem nebo mají plugin na práci s ním.
-Tyto nástroje většinou usnadňují práci s vytvářením commitů a řešení konfliktů a najdeme zde i nástroje které nabízí funkcionality, které nejsou v gitu.
-Tyto funkcionality řeší například diff netextových souborů (obrázky, videa, \dots), trackování issues z jiných aplikací (Jira, Github, \dots), vytváření a review pull requestů.
-Jedním z užitečných nástrojů je LazyGit, který umožňuje práci s patches a tím umožňuje dělit commity, odebírat nebo přidávat změny a slučovat commity.
-LazyGit používá na tyto operace interaktivní rebase, který uživatel nevidí.
-LazyGit ale nabízí pouze editaci \texttt{todo} souboru bez možnosti commit rozdělit. 
+Jak již v úvodu bylo zmíněno, tak pro Git existuje mnoho nástrojů.
+Některé jsou placené nebo mají placené funkcionality.
+Spoustu editorů podporuje práci s gitem nebo nabízí rozšíření, které umožňuje pracovat s gitem přímo v editoru.
+Velká část těchto nástrojů nabízí pouze základní operace jako je vytváření commitů, řešení konfliktů nebo jednoduchou práci s větvemi.
+Je zde také pár nástrojů, které nabízí pokročilejší operace nebo dokonce operace které Git nenabízí.
+Některé z těchto funkcionalit jsou rozbrazování rozdílů netextových souborů, sledování úkolů z jiných aplikací (Jira, Github, Gitlab, \dots).
+Tyto nástroje pracují s buď přímo nebo pomocí knihovny LibGit2, která je kompatibilní s Gitem, ale nenabízí všechny funkcionality.
+Následující nástroje jsou reprezentací co tyto nástroje poskytují.
+
+\section{LazyGit}
+
+LazyGit je terminálová aplikace, která kromě normální práce s commity umožňuje pracovat s jednotlivými změnami.
+Díky této vlastnosti této aplikace umožňuje rozdělování commitů, odebírání nebo přidávání změn do commitů ale také slučování commitů.
+Interně využívá příkaz \texttt{git} a část prováděných příkazů lze nalézt v dedikovanému panelu pro příkazy.
+Operace s commity jsou implementovány pomocí \texttt{git rebase}, kdy jednotlivé operace s commitem jsou jeden vykonanný příkaz \texttt{git rebase}.
+Příkaz \texttt{git reflog} používák k ukládání historii a také k vracení a opakování prováděných operací v aplikaci.
+Vracení a opakování je implementováno pomocí záznamů v \texttt{reflog}, které mají tvar \texttt{[lazygit undo]: ...} nebo \texttt{[lazygit redo]: ...}.
+Kvůli této implementaci se při opakování operace může nastat konflikt a po delší práci s touto aplikací se \texttt{reflog} stane nepřehledným kvůli množství vytvořených záznamů.
+Aplikace také nenabízí při přeuspořádávání commitů v \texttt{rebase} možnost zjistit, zda výsledné přeuspořádání vytvoří konflikt.
+Další nevýhodou je ovládání pouze pomocí klávesnice v terminálu, což může být pro některé uživatele nevyhovující.
+
+\section{GitKraken}
+
+GitKraken je grafická aplikace od společnosti GitKraken umožňující všechny operace Gitu v grafické podobě.
+Nabízí také přípravu interaktivního \texttt{rebase} na vybrané commity a to pouze tehdy když mezi commity neexistuje slučovací commit.
+V přípravě \texttt{rebase} jsou commity řazeny od nejnovějšího po nejstarší a lze s nimi provádět jen určené operace, které jsou přeupořádávání a operace \texttt{pick}, \texttt{reword}, \texttt{squash} a \texttt{drop}.
+Aplikace nenabízí editování již probíhajícího \texttt{rebase}.
+Tato aplikace nepoužívá program \texttt{git} z hostitelského prostředí a místo toho aplikace obsahuje vlastní program \texttt{git}.
+Společnost GitKraken také nabízí rozšíření GitLens do editoru VSCode, které obsahuje editor interaktivního \texttt{rebase} se skoro všemi akcemi a detekcí potenciální konfliktu.
+K použití rozšíření je nutné mít účet u společnosti. 
+
+\section{Github Desktop}
+
+Github Desktop je podobně jako GitKraken grafická aplikace, která záměrně obsahuje základní funkcionality.
+Tato aplikace zatím není dostupná pro Linux distribuce.
+
+\section{Sourcetree}
+
+Tato aplikace zatím není dostupná pro Linux distribuce.
+
+\section{Tower}
+
+Velice myší orientovaná aplikace s podporou zobrazovaní diff image.
+Tato aplikace zatím není dostupná pro Linux distribuce.
+
+\section{TortoiseGit}
+
+Klient není samostaná aplikace ale integrace do Windows Explorer kontextového menu s podporou porovnávání obrázků.
+
+\section{SmartGit}
+
+Klient, který kromě běžných operací zobrazuje překrytí vybraného commitu s ostatními.
+
+\section{Shrnutí}
+
+%
+%\begin{table}[tbp]
+%  \centering
+%  \small
+%  \begin{tabular}{@{}l l l l @{}}
+%    \toprule
+%    \textbf{Nástroj} & \textbf{Typ} & \textbf{Platformy} & \textbf{Licence} & \textbf{Interaktivní rebase} \\
+%    \midrule
+%    LazyGit        & TUI                & Win, macOS, Linux & MIT                  & klávesové zkratky nad commity \\
+%    GitKraken      & GUI                & Win, macOS, Linux & proprietární         & přetahování commitů \\
+%    GitLens        & rozšíření VS Code  & Win, macOS, Linux & freemium             & grafický editor \texttt{git-rebase-todo} \\
+%    GitHub Desktop & GUI                & Win, macOS        & MIT                  & omezený (přeskupení, squash) \\
+%    SourceTree     & GUI                & Win, macOS        & proprietární         & dialog s volbou operací \\
+%    Tower          & GUI                & Win, macOS        & proprietární         & přetahování a kontextové akce \\
+%    TortoiseGit    & shell rozšíření    & Win               & GPL                  & dialog s volbou operací \\
+%    SmartGit       & GUI                & Win, macOS, Linux & proprietární         & grafický průvodce \\
+%    \bottomrule
+%  \end{tabular}
+%  \caption{Přehled vybraných nástrojů pro práci s Gitem.}
+%  \label{tab:prehled-nastroju}
+%\end{table}
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \begin{tabular}{@{}l c c c c c c c@{}}
+    \toprule
+    \textbf{Nástroj} & \rotatebox{60}{pick} & \rotatebox{60}{reword} & \rotatebox{60}{edit}
+      & \rotatebox{60}{squash} & \rotatebox{60}{fixup} & \rotatebox{60}{drop}
+      & \rotatebox{60}{přeskupení} \\
+    \midrule
+    LazyGit        & ? & ? & ? & ? & ? & ? & ? \\
+    GitKraken      & ? & ? & ? & ? & ? & ? & ? \\
+    GitLens        & ? & ? & ? & ? & ? & ? & ? \\
+    GitHub Desktop & ? & ? & ? & ? & ? & ? & ? \\
+    SourceTree     & ? & ? & ? & ? & ? & ? & ? \\
+    Tower          & ? & ? & ? & ? & ? & ? & ? \\
+    TortoiseGit    & ? & ? & ? & ? & ? & ? & ? \\
+    SmartGit       & ? & ? & ? & ? & ? & ? & ? \\
+    \bottomrule
+  \end{tabular}
+  \caption{Podporované operace interaktivního rebase.}
+  \label{tab:matice-operaci}
+\end{table}
+
+
+

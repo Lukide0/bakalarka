@@ -33,9 +33,9 @@ Výsledkem této operace je nová posloupnost commitů, které se liší od pův
 Commit objekt obsahuje mimo jiné odkaz na svého předchůdce.
 Při provedení operace rebase dochází ke změně tohoto odkazu, což vede ke změně kontrolního součtu, a tedy ke vzniku nového commitu.
 Příkaz rebase lze aplikovat i na vybranou část historie, což je využíváno zejména v interaktivním režimu.
-V tomto režimu je uživateli poskytnut soubor todo, který obsahuje seznam instrukcí určujících, jakým způsobem bude s jednotlivými commity naloženo.
+V tomto režimu je uživateli poskytnut soubor \texttt{todo}, který obsahuje seznam instrukcí určujících, jakým způsobem bude s jednotlivými commity naloženo.
 Repozitář se přitom nachází ve stavu, kdy poslední commit (HEAD) je daný výchozí commit.
-Soubor todo obsahuje na každém řádku příkaz s odpovídajícími argumenty.
+Soubor \texttt{todo} obsahuje na každém řádku příkaz s odpovídajícími argumenty.
 Tyto příkazy jsou po uzavření editoru postupně vykonávány.
 Ve výchozím stavu obsahuje soubor příkazy \texttt{pick}, které aplikují změny jednotlivých commitů a vytvářejí nové commity se stejnou zprávou, tedy se jedná o podobnou operaci jako \texttt{git cherry-pick}. 
 Pro úpravu zprávy commitu slouží příkaz \texttt{reword}, který otevře editor s původní zprávou a po uzavření je použita uložená zpráva.
