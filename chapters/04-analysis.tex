@@ -1,4 +1,4 @@
-\chapter{Návrh a implementace aplikace}
+\chapter{Analýza \texttt{rebase}}
 
 Kapitola \ref{chap:tools} ukázala, že konflikty při interaktivním \texttt{rebase} nedetekují téměř žádné existující aplikace a že pro ně jde o vedlejší funkcionalitu, která sice konflikt rozpozná, ale nijak s ním dále nepracují.
 Cílem této kapitoly je navrhnout a implementovat aplikaci, pro kterou je práce s konflikty hlavní funkcí, a která umožní tyto konflikty vyřešit před spuštěním \texttt{rebase}.
@@ -7,7 +7,7 @@ Konfliktem mezi dvěma commity myslíme situaci, kdy commitu nelze automaticky a
 Při \texttt{rebase} Git aplikuje commity a konflikt vzniká při třícestném sloučení změny aplikovaného commitu se stavem, který vznikl předchozími aplikovanémi commity.
 Aby bylo možné tento konflikt spolehlivě určit, je nutné přesně znát, jak Git jednotlivé změny aplikuje.
 Dokumentace příkazu \texttt{git rebase} popisuje pouze chování z pohledu uživatele a nezahrnuje podrobnosti důležité pro návrh aplikace.
-Proto jsme vycházeli přímo ze zdrojového kódu Gitu ve verzi [x.y.z]\cite{git-source}.
+Proto jsme vycházeli přímo ze zdrojového kódu Gitu ve verzi [2.55.0]\cite{git-source}.
 
 Nejdříve se podíváme v sekci \ref{sec:rebase-flow} jak probíhá průběh interaktivního \texttt{rebase} poté z tohoto vyvodíme, které části aplikace bude podporovat v sekci \ref{sec:scope}.
 
@@ -80,77 +80,12 @@ Při použití přepínače \texttt{--rebase-merges} může konflikt vzniknout n
 \section{Rozsah podpory aplikace}
 \label{sec:scope}
 
-// TODO: Napsat proc nepodporu update-ref a break
-Aplikace se zaměřuje na~lineární historii, tedy na~situaci, kdy je \texttt{rebase} spuštěn bez přepínače \texttt{--rebase-merges}.
-Nepodporuje proto slučovací commity ani akce, které se v~\texttt{todo} souboru objevují pouze v~souvislosti s~nimi, tedy \texttt{label}, \texttt{reset} a~\texttt{merge}.
-Dále nepodporuje akci \texttt{update-ref} a~akci \texttt{break}.
-Tyto akce konflikty při slučování změn v~lineární historii neovlivňují: \texttt{update-ref} pouze posouvá reference na~větve, \texttt{break} pouze pozastavuje průběh a~zbylé tři slouží výhradně k~zachování větvení.
-
-Aplikace podporuje akce \texttt{pick}, \texttt{reword}, \texttt{edit}, \texttt{fixup}, \texttt{squash} a~\texttt{drop}[, akci \texttt{exec} doplnit podle toho, jak ji aplikace řeší].
-U~akcí \texttt{reword}, \texttt{fixup} a~\texttt{squash} se zpracování zpráv commitů na~výskyt konfliktu neprojeví, protože sloučení změn probíhá vždy stejně jako u~akce \texttt{pick}.
-Zpráv se proto aplikace nijak nedotýká.
-Konflikt aplikace vyhodnocuje na~úrovni třícestného sloučení, které provádí funkce \texttt{do\_pick\_commit}.
-
-Aplikace pracuje s Gitem a tak se nám nabízí pár možností jak s ním pracovat. 
-První variantou je přímé volání Gitu, ale to má za následek, že Git musí být vždy dostupný z jakéhokoliv adresáře a nutnost zpracování výstupu.
-Druhou variantou je pracovat se soubory a implementovat jen určitou část funkcionalit Gitu, nevýhodou tohoto způsobu je nutnost kompatibility a údržba této implemetace.
-Druhou variantou je použít knihovnu na práci s Gitem a to konktétně LibGit2 napsanou v C.
-LibGit2 je knihovna, kterou nabízí kromě klasické práce s Gitem také některé operace provádět v paměti místo na disku.
-Pro tuto aplikaci byl zvolen jazyk C++, kvůli možnosti pracovat s touto knihovnou bez nutnosti se spoléhat na binding, který může být zastaralý.
-Pro LibGit2 již existuje binding pro C++, ale tento binding je zastaralý a používá QT knihovnu místo standartní knihovny.
-Grafické rozhraní je napsané pomocí QT knihovny a to zdůvodu její prověření a s velkým množstvím dokumentace.
-Zvolili jsme si jazyk C++, protože nabízí funkcionality které usnadňují vývoj a existuje pro něj mnoho grafických knihoven.
-Pro QT existuje vývojové prostředí které umožňuje navrhovat UI v dedikovaném editoru.
-Toto prostředí generuje C++ kód, který bychom museli pro dlouhodobou údržbu upravovat a často měnit.
-
-Prvním problémem se kterým se setkáme při psaní aplikace na práci s rebase je samotný proces.
-Git pro rebase volá editor s argumentem, který je todo soubor.
-Pokud tento editor neexistuje nebo skončí s chybovým kódem, tak je rebase zahozen, v jiném případě vykoná přikazy v todo souboru.
-Tento editor je nastaven buď v konfiguraci gitu nebo pomocí promněné prostředí \texttt{GIT\_SEQUENCE\_EDITOR}.
-Pro vývoj této aplikace je řešením tohoto problému nastavení této promněné na náš program, kdy dostaneme cestu k todo souboru jako argument.
-Přerušení rebase lze několika způsoby, buď můžeme zavolat "rebase --abort" nebo aby editor s todo souborem skončil s nenulovým exit kódem.
-Protože používáme LibGit2, tak nám nezbývá nic jiného než skončit s nenulovým exit kódem.
-To zapříčiní, že se přeruší rebase a dostaneme hlášku, že editor skončil s chybou.
-
-Náš program nyní dostane cestu k todo souboru a naším dalším cílem je zprocesovat tento soubor a zvolit vhodnou reprezentaci těchto dat.
-Struktura těchto dat musí splňovat několik vlastností.
-Nejdůležitější vlastností je přeuspořádání bez dealokace paměti a možnost získání předchůdce a následníka.
-Dvojitý spojový seznam se struktura, která tyto vlastnosti splňuje.
-Standartní knihovna pro C++ nabízí strukturu std::list<T>, která je dvojitý spojový seznam, ale pro naší aplikaci je tato struktura nepoužitelná.
-Tato struktura umožňuje získat předchozí nebo následující prvek pouze pokud máme iterátor nebo index a tak ve výsledku bychom jej museli ukládat do struktury pro jednotlivé položky a při každém přeuspořádání jej aktualizovat.
-Nezbývá nám nic jiného než implementovat tuto strukturu, protože chceme u jednotlivých položek být schopni získat předchůdce i následníka, tak je položky budou obsahovat a samotná struktura bude obsahovat jen metody na práci s jednotlivými položkami a ukazatel na první položku.
-
-Jednotlivé položky v todo souboru jsou na jednotlivých řádcích, což umožňuje jejich snadné zprocesování.
-Nejdříve na řádku se nachází příkaz a poté následují jeho argumenty. 
-Některé příkazy nejsme schopni podporovat, příkladem je 4exec4, který provádí libovolný příkaz a tím nelze zjistit co příkaz způsobí.
-Další příkazy, které nebudeme podporovat jsou příkazy pracující s referencemi a více commity. 
-Abychom mohli pracovat s commity s více předchůdci museli bychom přizpůsobit aplikaci tomuto požadavku a vývoj aplikace by se ztížil.
-
-
-Po úspěšném zpracování souboru již jen zobrazit posloupnost akcí a jejich výslednou změněnou historii.
-Budeme chtít zobrazovat rozdíly mezi jednotlivými po sobě jdoucími akcemi, aby je bylo možné rozdělovat.
-Pro určení rozdílu mezi dvěma akcemi jsme nuceni simulovat částečný průběh rebase.
-Simulaci stačí zastavit v okamžiku, kdy jsme odsimulovali obě akce mezi kterými chceme udělat rozdíl.
-Protože je toto časově náročná operace, tak se vyplatí udržovat u každé akce výsledek simulace v daném okamžiku.
-Na uložení výsledku simulace použijeme strom. 
-U ukládání průběhu similace musíme vyřešit speciální případ a to je příkaz 4drop4.
-Akce s 4drop4 nemění výsledný strom a chová se stejně jako kdyby daná akce neexistovala.
-U této akce si stačí uložit stejný výsledek simulace jako u předchozího. 
-Při jakékoliv změně akcí stačí simulaci spustit od akce, která předchází první změněné akci.
-Nakonec pro získání rozdílu mezi libovolnými akcemi stačí porovnat jejich stromy.
-
-Pro zobrazení rozdílu a umožnění další práci s ním, musíme rozdíl rozdělit na části. 
-Nejdříve ho rozdělíme na jednotlivé soubory, pak na části (hunks) a nakonec na řádky.
-U každého řádku si budeme udržovat kromě obsahu také do jaké části spadá a zdali byl vybrán do rozdělení.
-Rozdíly jednotlivých souborů budeme zobrazovat pomocí QPlainTextEdit a jednotlivé řádky budeme stylovat s QTextEdit::ExtraSelection.
-
-Pro rozdělení řádků musíme být schopni zjistit, které řádky byli vybrány.
-Každý řádek má kromě stylu také vlastnosti, jednou z nich je QTextFormat::UserProperty která umožňuje dát řádku libovolné data.
-My budeme ukládat zde pravdivostní hodnotu, zda je řádek vybrán myší.
-Výběr řádku budeme řešit při změně výběru (QPlainTextEdit::selectionChanged).
-Po výběru se při stisknutí pravého tlačítka myši zobrazí kontextové menu ve kterém budou možnosti jak s výběrem pracovat.
-Výběr řádků k rozdělení můžeme rozšířit na celou část nebo soubor.
-K výběru celé části nám pomůže, že u každého řádku víme do které části patří a tak stačí prozkoumat přilehlé řádky a porovnat do kterých částí patří.
-Když už nastává okamžik k rozdělení tak z vybraných řádků vytvoříme patch a pomocí něho aplikujeme změny a získáme strom s vybranými řádky.
-Stačí nyní vytvořit commit z tohoto stromu a jako další vytvořit commit s původním stromem, tím rozdělíme původní commit na dva.
+Aplikace se zaměřuje na lineární historii, tedy na situaci, kdy je \texttt{rebase} spuštěn bez přepínače \texttt{--rebase-merges}.
+Nepodporuje proto slučovací commity ani akce, které se v \texttt{todo} souboru objevují pouze v souvislosti s nimi, jde tedy o \texttt{label}, \texttt{reset} a \texttt{merge}.
+Dále nepodporuje akci \texttt{update-ref}, která se může vyskytnout i při editování lineární větve, pokud je povoleno v konfiguraci \texttt{rebase.updateRefs} nebo příznakem \texttt{--update-refs}.
+Tato akce se přidává do seznamu, pokud na některý z přepisovaných commitů ukazuje jiná větev.
+Akce \texttt{break} nebudeme podporovat kvůli jejímu chování, protože při zastavení může uživatel provést úpravy, které mohou při aplikování další způsobit konflikt, který nelze ze seznamu předpovědět.
+Stejně jako \texttt{break} nebudeme ani podporovat akci \texttt{exec}, která může spouštět libovolný příkaz.
+Aplikace tedy podporuje akce \texttt{pick}, \texttt{reword}, \texttt{edit}, \texttt{fixup}, \texttt{squash} a \texttt{drop}.
+Budeme tedy schopni předem zjistit potencionální konflikty a umožnit jejich vyřešení před provedení seznamu.
 

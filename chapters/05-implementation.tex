@@ -1,0 +1,83 @@
+\chapter{Implementace aplikace}
+
+Tato kapitola se zabývá implementací navrhované aplikace.
+Nejprve jsou představeny zvolené technologie a zdůvodněn jejich výběr.
+Následně je popsána implementace jednotlivých funkcionalit.
+V závěru kapitoly jsou tyto funkcionality propojeny do výsledné podoby aplikace.
+
+\section{Vybrané technologie}
+
+V kapitole \ref{chap:tools} jsme analyzovali způsob, jakým jednotlivé aplikace pracují se systémem Git.
+Na základě této analýzy je nyní nutné zvolit způsob komunikace s Gitem, který bude mít zásadní vliv na návrh i implementaci aplikace.
+Nejprve se podíváme přímé využítí příkazu \texttt{git}.
+V takovém by bylo možné buď přibalit ke vznikající aplikaci konkrétní verzi Gitu, nebo se spolehnout na verzi nainstalovanou v prostředí uživatele.
+V obou případech by bylo nutné implementovat mechanismus pro spouštění příkazů a následné zpracování jejich výstupu.
+Dalším potenciálním problémem jsou rozdíly mezi jednotlivými verzemi Gitu, které se mohou projevit například změnou formátu výstupu nebo dostupných argumentů příkazů.
+Alternativním řešením je využití knihovny LibGit2.
+Ačkoli tato knihovna ve verzi [1.9]\cite{libgit2-source} neposkytuje všechny funkcionality dostupné prostřednictvím příkazového nástroje Git, nabízí základní operace potřebné pro práci s repozitáři.
+Její použití zároveň odstraňuje nutnost zpracovávat textový výstup příkazů a umožňuje pracovat s některými operacemi přímo v paměti místo prácí na disku.
+Knihovna LibGit2 je implementována v jazyce C a pro další programovací jazyky jsou k dispozici odpovídající rozhraní, ale které nejsou provozovány autory této knihovny.
+S ohledem na uvedené výhody a požadavky aplikace byla pro komunikaci se systémem Git zvolena knihovna LibGit2.
+
+Pro implementaci aplikace byl zvolen programovací jazyk C++.
+Hlavním důvodem této volby jsou dosavadní znalosti autora, které umožňují efektivnější vývoj a usnadňují orientaci v implementovaném kódu.
+Další výhodou jazyka C++ je podpora idiomu RAII (Resource Acquisition Is Initialization), který umožňuje svázat správu zdrojů s životním cyklem objektů.
+V neposlední řadě umožňuje C++ vytvářet nativní aplikace s relativně malým množstvím externích běhových závislostí, což zjednodušuje jejich distribuci a nasazení v prostředí uživatele.
+Existuje rozhraní pro knihovnu LibGit2, ale toto rozhraní není udržované a je zastaralé []\cite{qt-libgit2-binding}.
+
+Pro implementaci grafického uživatelského rozhraní byla zvolena knihovna Qt.
+Grafická podoba aplikace byla upřednostněna před terminálovým rozhraním především s ohledem na uživatelskou přívětivost.
+Grafické rozhraní umožňuje prezentovat informace přehlednějším způsobem a usnadňuje ovládání aplikace.
+Zároveň poskytuje vhodnější prostředí pro implementaci některých funkcionalit, jejichž používání by prostřednictvím terminálového rozhraní mohlo být méně intuitivní nebo uživatelsky méně pohodlné.
+
+Prvním problémem se kterým se setkáme při psaní aplikace na práci s rebase je samotný proces.
+Git pro rebase volá editor s argumentem, který je todo soubor.
+Pokud tento editor neexistuje nebo skončí s chybovým kódem, tak je rebase zahozen, v jiném případě vykoná přikazy v todo souboru.
+Tento editor je nastaven buď v konfiguraci gitu nebo pomocí promněné prostředí \texttt{GIT\_SEQUENCE\_EDITOR}.
+Pro vývoj této aplikace je řešením tohoto problému nastavení této promněné na náš program, kdy dostaneme cestu k todo souboru jako argument.
+Přerušení rebase lze několika způsoby, buď můžeme zavolat "rebase --abort" nebo aby editor s todo souborem skončil s nenulovým exit kódem.
+Protože používáme LibGit2, tak nám nezbývá nic jiného než skončit s nenulovým exit kódem.
+To zapříčiní, že se přeruší rebase a dostaneme hlášku, že editor skončil s chybou.
+
+Náš program nyní dostane cestu k todo souboru a naším dalším cílem je zprocesovat tento soubor a zvolit vhodnou reprezentaci těchto dat.
+Struktura těchto dat musí splňovat několik vlastností.
+Nejdůležitější vlastností je přeuspořádání bez dealokace paměti a možnost získání předchůdce a následníka.
+Dvojitý spojový seznam se struktura, která tyto vlastnosti splňuje.
+Standartní knihovna pro C++ nabízí strukturu std::list<T>, která je dvojitý spojový seznam, ale pro naší aplikaci je tato struktura nepoužitelná.
+Tato struktura umožňuje získat předchozí nebo následující prvek pouze pokud máme iterátor nebo index a tak ve výsledku bychom jej museli ukládat do struktury pro jednotlivé položky a při každém přeuspořádání jej aktualizovat.
+Nezbývá nám nic jiného než implementovat tuto strukturu, protože chceme u jednotlivých položek být schopni získat předchůdce i následníka, tak je položky budou obsahovat a samotná struktura bude obsahovat jen metody na práci s jednotlivými položkami a ukazatel na první položku.
+
+Jednotlivé položky v todo souboru jsou na jednotlivých řádcích, což umožňuje jejich snadné zprocesování.
+Nejdříve na řádku se nachází příkaz a poté následují jeho argumenty. 
+Některé příkazy nejsme schopni podporovat, příkladem je 4exec4, který provádí libovolný příkaz a tím nelze zjistit co příkaz způsobí.
+Další příkazy, které nebudeme podporovat jsou příkazy pracující s referencemi a více commity. 
+Abychom mohli pracovat s commity s více předchůdci museli bychom přizpůsobit aplikaci tomuto požadavku a vývoj aplikace by se ztížil.
+
+
+Po úspěšném zpracování souboru již jen zobrazit posloupnost akcí a jejich výslednou změněnou historii.
+Budeme chtít zobrazovat rozdíly mezi jednotlivými po sobě jdoucími akcemi, aby je bylo možné rozdělovat.
+Pro určení rozdílu mezi dvěma akcemi jsme nuceni simulovat částečný průběh rebase.
+Simulaci stačí zastavit v okamžiku, kdy jsme odsimulovali obě akce mezi kterými chceme udělat rozdíl.
+Protože je toto časově náročná operace, tak se vyplatí udržovat u každé akce výsledek simulace v daném okamžiku.
+Na uložení výsledku simulace použijeme strom. 
+U ukládání průběhu similace musíme vyřešit speciální případ a to je příkaz 4drop4.
+Akce s 4drop4 nemění výsledný strom a chová se stejně jako kdyby daná akce neexistovala.
+U této akce si stačí uložit stejný výsledek simulace jako u předchozího. 
+Při jakékoliv změně akcí stačí simulaci spustit od akce, která předchází první změněné akci.
+Nakonec pro získání rozdílu mezi libovolnými akcemi stačí porovnat jejich stromy.
+
+Pro zobrazení rozdílu a umožnění další práci s ním, musíme rozdíl rozdělit na části. 
+Nejdříve ho rozdělíme na jednotlivé soubory, pak na části (hunks) a nakonec na řádky.
+U každého řádku si budeme udržovat kromě obsahu také do jaké části spadá a zdali byl vybrán do rozdělení.
+Rozdíly jednotlivých souborů budeme zobrazovat pomocí QPlainTextEdit a jednotlivé řádky budeme stylovat s QTextEdit::ExtraSelection.
+
+Pro rozdělení řádků musíme být schopni zjistit, které řádky byli vybrány.
+Každý řádek má kromě stylu také vlastnosti, jednou z nich je QTextFormat::UserProperty která umožňuje dát řádku libovolné data.
+My budeme ukládat zde pravdivostní hodnotu, zda je řádek vybrán myší.
+Výběr řádku budeme řešit při změně výběru (QPlainTextEdit::selectionChanged).
+Po výběru se při stisknutí pravého tlačítka myši zobrazí kontextové menu ve kterém budou možnosti jak s výběrem pracovat.
+Výběr řádků k rozdělení můžeme rozšířit na celou část nebo soubor.
+K výběru celé části nám pomůže, že u každého řádku víme do které části patří a tak stačí prozkoumat přilehlé řádky a porovnat do kterých částí patří.
+Když už nastává okamžik k rozdělení tak z vybraných řádků vytvoříme patch a pomocí něho aplikujeme změny a získáme strom s vybranými řádky.
+Stačí nyní vytvořit commit z tohoto stromu a jako další vytvořit commit s původním stromem, tím rozdělíme původní commit na dva.
+
