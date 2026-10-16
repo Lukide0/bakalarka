@@ -30,6 +30,60 @@ Grafická podoba aplikace byla upřednostněna před terminálovým rozhraním p
 Grafické rozhraní umožňuje prezentovat informace přehlednějším způsobem a usnadňuje ovládání aplikace.
 Zároveň poskytuje vhodnější prostředí pro implementaci některých funkcionalit, jejichž používání by prostřednictvím terminálového rozhraní mohlo být méně intuitivní nebo uživatelsky méně pohodlné.
 
+\section{Zprocesování \texttt{todo} souboru}
+
+Git při spuštění interaktivního \texttt{rebase} vytváří \texttt{todo} soubor jak jsme se dozvěděli v \ref{sec:rebase-flow}.
+Tento soubor je předán jako argument aplikaci a nyní budeme tento soubor muset zprocesovat.
+Ještě předtím budeme kontrolovat zda se nacházíme v průběhu \texttt{rebase}.
+Nejdříve zkontrolujeme, zda se nacházíme v repozitáři pomocí cesty k souboru a funkce \texttt{git\_repository\_open}.
+Cesta k souboru je ve formátu \texttt{cesta-k-repozitáři/.git/rebase-merge/git-rebase-todo} a tedy stačí odstranit přebívající části a pomocí zbylé cesty se pokusit otevřít repozitář.
+Další položkou ke zkontrolování jsou soubory \texttt{orig-head} a \texttt{onto} v adresáři \texttt{.git/rebase-merge/}, které budeme později potřebovat a u kterých nám stačí zjistit zdali jsou neprázdné.
+Nakonec se zaměříme na validaci a zprocesování souboru \texttt{todo}.
+
+Soubor \texttt{todo} má specifickou strukturu, kde každý jeden řádek představuje jednu akci.
+Můžeme se setkat zde i s komentářemi, které začínají specifickou sekvencí znaků.
+Tuto sekvenci můžeme nalézt v konfiguračním souboru Gitu po klíčem \texttt{core.commentChar} nebo \texttt{core.commentString}.
+Pokud tyto klíče neexistují, pak je vybrán znak \texttt{\#}.
+Oba klíče mohou obsahovat sekvenci znaků, které značí jednořádkové komentáře a jsou navzájem aliasy.
+Starší verze Gitu podporují pouze \text{core.commentChar} a ještě navíc hodnota musí být jen jeden znak.
+Pokud je hodnota \texttt{auto}, tak se jedná o speciální případ, kdy je vybrán znak který není přítomen na začátku řádků zprávy commitu, ale tato hodnota bude odebrána ve verzi [3.0]\cite{https://git-scm.com/docs/git-config/2.55.0}.
+Při spuštění libovolného příkazu, který používá tyto klíče dostaneme ve verzi [2.55.0]\cite{git-source} varování o použití zastarelé hodnoty \texttt{auto}, která bude brzy odstraněna.
+Z toho to důvodu nebudeme podporovat hodnotu \texttt{auto} pro komentáře.
+Další případ je pokud je hodnota prázdný řetězec znaků, v tomto případě každý příkaz selže se zprávou o špatné hodnotě danného klíče.
+
+Pro procesování souboru vždy načteme řádku odstraníme začáteční bílé znaky, zkontrolujeme zdali následuje sekvence znaků značících jednořádkový komentář nebo je zbytek řádky prázdný, v tom případě dannou řádku přeskočíme.
+Ze zbytku řádky se pokusíme přečíst slovo, neboli sekvenci znaků neobsahující bílé znaky, a znaky následující budeme označovat jako argumenty.
+Toto slovo budeme porovnávat s dopředu známými slovy akcí a argumenty budou procesovány podle akce.
+Protože nepodporujeme několik akcí, tak při nalezení takové akce budeme brát řádek jako chybný.
+% TODO: Img automatu 
+
+Po zprocesování souboru dostane seznam akcí a jejich argumenty, protože jsme jen validovali syntax souboru nyní musíme ještě ověřit zda jsou argumenty validní.
+Argumentem všech našich akcí je kontrolní součet commitu a tedy stačí zjistit, zda existuje.
+Po zkontrolování všech akcí ze seznamu budeme muset zvolit datovou strukturu v které budou akce uloženy.
+Výběr \texttt{std::vector} se může na první pohled jako dostačující řešení, ale kvůli našim požadavkům na aplikaci se bychom při rozdělování nebo přeuspořádávání jednotlivých akcí, kromě samotné operace zabývat životností jednotlivých objektů.
+Proto budeme používat dvousměrný spojový seznam, bohužel jsme nuceni tuto strukturu implementovat sami.
+Spojový seznam ze standartní knihovny \texttt{std::list} nemůžeme použít, protože na získání předchozí nebo následující akce potřebuje znát iterátor nebo index, a tak ve výsledku bychom museli ukládat ke každé akci její index a při každém přeuspořádání, přidání nebo odebrání akcí museli tuto položku udržovat aktuální.
+Naše jednotlivé akce budou obsahovat ze začátku jen typ akce, commit a ukazatele na předchozí a následující akci.
+
+\section{Simulování \texttt{rebase}}
+
+V této části zatím nebude podrobně řešit konflikty, budeme je řešit v sekci \ref{sec:conflicts} a zatím vyřešíme, jak simulovat průběh \texttt{rebase}.
+Pro simulování budeme potřeba kromě seznamu akcí také znát na jaký commit je \texttt{rebase} aplikován, bez něho nejsme schopni při pozdějším přeuspořádáním první akce získat .
+
+\section{Zobrazování jednotlivých akcí}
+
+Nyní se dostáváme do okamžiku, kdy už původní textový soubor \texttt{todo} nepotřebujeme a budeme se zabývat zobrazováním seznamu a jednotlivých akcí.
+Nejdříve se v sekci ... budeme zabývat ...
+\subsection{Rozdíly dvou akcí}
+
+\section{Konflikty}
+\label{sec:conflicts}
+
+\subsection{Přeuspořádávání akcí}
+\subsection{Změna typu akce}
+
+\section{Rozdělování jednotlivých akcí}
+
 Prvním problémem se kterým se setkáme při psaní aplikace na práci s rebase je samotný proces.
 Git pro rebase volá editor s argumentem, který je todo soubor.
 Pokud tento editor neexistuje nebo skončí s chybovým kódem, tak je rebase zahozen, v jiném případě vykoná přikazy v todo souboru.
@@ -38,21 +92,6 @@ Pro vývoj této aplikace je řešením tohoto problému nastavení této promn�
 Přerušení rebase lze několika způsoby, buď můžeme zavolat "rebase --abort" nebo aby editor s todo souborem skončil s nenulovým exit kódem.
 Protože používáme LibGit2, tak nám nezbývá nic jiného než skončit s nenulovým exit kódem.
 To zapříčiní, že se přeruší rebase a dostaneme hlášku, že editor skončil s chybou.
-
-Náš program nyní dostane cestu k todo souboru a naším dalším cílem je zprocesovat tento soubor a zvolit vhodnou reprezentaci těchto dat.
-Struktura těchto dat musí splňovat několik vlastností.
-Nejdůležitější vlastností je přeuspořádání bez dealokace paměti a možnost získání předchůdce a následníka.
-Dvojitý spojový seznam se struktura, která tyto vlastnosti splňuje.
-Standartní knihovna pro C++ nabízí strukturu std::list<T>, která je dvojitý spojový seznam, ale pro naší aplikaci je tato struktura nepoužitelná.
-Tato struktura umožňuje získat předchozí nebo následující prvek pouze pokud máme iterátor nebo index a tak ve výsledku bychom jej museli ukládat do struktury pro jednotlivé položky a při každém přeuspořádání jej aktualizovat.
-Nezbývá nám nic jiného než implementovat tuto strukturu, protože chceme u jednotlivých položek být schopni získat předchůdce i následníka, tak je položky budou obsahovat a samotná struktura bude obsahovat jen metody na práci s jednotlivými položkami a ukazatel na první položku.
-
-Jednotlivé položky v todo souboru jsou na jednotlivých řádcích, což umožňuje jejich snadné zprocesování.
-Nejdříve na řádku se nachází příkaz a poté následují jeho argumenty. 
-Některé příkazy nejsme schopni podporovat, příkladem je 4exec4, který provádí libovolný příkaz a tím nelze zjistit co příkaz způsobí.
-Další příkazy, které nebudeme podporovat jsou příkazy pracující s referencemi a více commity. 
-Abychom mohli pracovat s commity s více předchůdci museli bychom přizpůsobit aplikaci tomuto požadavku a vývoj aplikace by se ztížil.
-
 
 Po úspěšném zpracování souboru již jen zobrazit posloupnost akcí a jejich výslednou změněnou historii.
 Budeme chtít zobrazovat rozdíly mezi jednotlivými po sobě jdoucími akcemi, aby je bylo možné rozdělovat.
