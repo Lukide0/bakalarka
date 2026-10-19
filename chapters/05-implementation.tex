@@ -62,13 +62,26 @@ Argumentem všech našich akcí je kontrolní součet commitu a tedy stačí zji
 Po zkontrolování všech akcí ze seznamu budeme muset zvolit datovou strukturu v které budou akce uloženy.
 Výběr \texttt{std::vector} se může na první pohled jako dostačující řešení, ale kvůli našim požadavkům na aplikaci se bychom při rozdělování nebo přeuspořádávání jednotlivých akcí, kromě samotné operace zabývat životností jednotlivých objektů.
 Proto budeme používat dvousměrný spojový seznam, bohužel jsme nuceni tuto strukturu implementovat sami.
-Spojový seznam ze standartní knihovny \texttt{std::list} nemůžeme použít, protože na získání předchozí nebo následující akce potřebuje znát iterátor nebo index, a tak ve výsledku bychom museli ukládat ke každé akci její index a při každém přeuspořádání, přidání nebo odebrání akcí museli tuto položku udržovat aktuální.
+Spojový seznam ze standartní knihovny \texttt{std::list} nemůžeme použít, protože na získání předchozí nebo následující akce potřebuje znát iterátor nebo index aktuálního prvku, a tak ve výsledku bychom museli ukládat ke každé akci její index a při každém přeuspořádání, přidání nebo odebrání prvků museli tuto položku udržovat aktuální.
 Naše jednotlivé akce budou obsahovat ze začátku jen typ akce, commit a ukazatele na předchozí a následující akci.
 
 \section{Simulování \texttt{rebase}}
 
-V této části zatím nebude podrobně řešit konflikty, budeme je řešit v sekci \ref{sec:conflicts} a zatím vyřešíme, jak simulovat průběh \texttt{rebase}.
-Pro simulování budeme potřeba kromě seznamu akcí také znát na jaký commit je \texttt{rebase} aplikován, bez něho nejsme schopni při pozdějším přeuspořádáním první akce získat .
+V této části se zaměříme na simulování průběhu \texttt{rebase} a hledání konfliktů.
+Pro simulování budeme potřeba kromě seznamu akcí také znát na jaký commit je \texttt{rebase} aplikován, bez něho nejsme schopni aplikovat libovolný commit ze seznamu.
+Ten můžeme získat po přečtení souboru \texttt{rebase-merge/onto}, který obsahuje řádku s kontrolním součtem commitu na který je \texttt{rebase} aplikován.
+Po získání počátečního stavu stačí postupně aplikovat změny commitů a vytvářet nové.
+Pro aplikování můžeme použít funkci \texttt{git\_cherrypick\_commit}, která aplikuje změny commitu a vytváří index.
+Pomocí této funkce nejsme schopni zvolit společného předka (ancestor), ale LibGit2 nabízí třícestné sloučení pomocí funkce \texttt{git\_merge\_trees} vracející taktéž výsledný index.
+U každé akce kromě zmiňovaných dat budeme udržovat strom, který je výsledkem aplikování všech předchozích akcí s touto akcí.
+To nám umožňuje při libovolné změně přepočítat pouze potčenou část seznamu.
+
+\subsection{Konflikty}
+\label{sec:conflicts}
+
+
+
+
 
 \section{Zobrazování jednotlivých akcí}
 
@@ -76,8 +89,6 @@ Nyní se dostáváme do okamžiku, kdy už původní textový soubor \texttt{tod
 Nejdříve se v sekci ... budeme zabývat ...
 \subsection{Rozdíly dvou akcí}
 
-\section{Konflikty}
-\label{sec:conflicts}
 
 \subsection{Přeuspořádávání akcí}
 \subsection{Změna typu akce}

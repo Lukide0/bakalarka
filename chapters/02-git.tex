@@ -26,6 +26,13 @@ Dalším typem referencí jsou štítky (tag), které se podobají commitům, al
 Štítky jsou neměnné a slouží k pojmenování významných commitů. 
 Typickým použitím je verzování softwaru, kdy jednotlivé verze jsou označeny štítky.
 
+Při práci s Gitem se setkáme s pojmy \emph{working tree}, \emph{index} a \texttt{HEAD}.
+\begin{itemize}
+    \item \emph{Working tree} (pracovní strom) odpovídá aktuálnímu stavu souborů v pracovním adresáři.
+    \item \emph{Index} (\emph{staging area}) obsahuje změny připravené k zahrnutí do dalšího commitu.
+    \item \texttt{HEAD} je reference na aktuálně vybraný commit, obvykle na poslední commit v aktuální větvi.
+\end{itemize}
+
 \section{Rebase}
 
 Příkaz rebase slouží k přepisování historie commitů tak, že aplikuje vybranou posloupnost commitů na jiný výchozí commit.
