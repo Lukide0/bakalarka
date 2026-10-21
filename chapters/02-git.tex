@@ -5,19 +5,19 @@ Na rozdíl od jiných verzovacích systémů Git ukládá stav celého souborov�
 Soubory sledované Gitem se mohou nacházet ve třech různých stavech: modified, staged nebo committed.
 
 Git používá adresář \texttt{.git}, který slouží jako databáze typu klíč-hodnota.
-Klíčem je zpravidla kontrolní součet (nejčastěji SHA-1), přičemž první dva znaky určují název adresáře a zbývající znaky název souboru.
-Každý objekt v Gitu je identifikován pomocí kontrolního součtu (SHA-1 nebo SHA-256) a je ukládán do adresáře \texttt{.git/objects}.
+Klíčem je zpravidla hash (nejčastěji SHA-1), přičemž první dva znaky určují název adresáře a zbývající znaky název souboru.
+Každý objekt v Gitu je identifikován pomocí hashe (SHA-1 nebo SHA-256) a je ukládán do adresáře \texttt{.git/objects}.
 Jedním z typů objektů je blob, který obsahuje pouze velikost a obsah souboru.
 Dalším typem objektu je strom (tree), který se podobá adresáři v souborovém systému.
-Obsahuje kontrolní součty odkazující na jednotlivé soubory (blob) a podstromy.
-Dalším typem jsou commity, což jsou objekty obsahující kontrolní součet stromu, odkaz na předchozí commit a další informace, jako je zpráva, datum nebo autor.
+Obsahuje hashe odkazující na jednotlivé soubory (blob) a podstromy.
+Dalším typem jsou commity, což jsou objekty obsahující hash stromu, odkaz na předchozí commit a další informace, jako je zpráva, datum nebo autor.
 Na rozdíl od stromů umožňují commity vytvářet historii díky odkazu na předchůdce.
-Pokud objekt není využít, tedy žádný objekt jej obsahuje nebo nemá žádnou referenci, označuje se jako dangling object.
+Pokud objekt není využít, tedy žádný objekt jej obsahuje nebo nemá žádnou referenci, označuje se jako \emph{dangling object}.
 Takové objekty nejsou dosažitelné z žádné reference a mohou být z databáze postupně odstraněny.
 
 Jednou z nejdůležitějších součástí Gitu jsou reference, pomocí nichž Git určuje aktuální stav pracovního adresáře.
-Reference se nacházejí ve složce \texttt{.git/refs} a obvykle se jedná o textové soubory obsahující kontrolní součet objektu. 
-Díky nim lze jednotlivé commity pojmenovat a nemusíme tedy pracovat s kontrolními součty commitů.
+Reference se nacházejí ve složce \texttt{.git/refs} a obvykle se jedná o textové soubory obsahující hash objektu. 
+Díky nim lze jednotlivé commity pojmenovat a nemusíme tedy pracovat s hashem commitu.
 Typickým příkladem referencí jsou větve, které jsou reprezentovány textovými soubory ve složce \texttt{.git/refs/heads}.
 Větev je tedy pouze pojmenovaná reference na commit.
 Informace o aktuální větvi je uložena v souboru \texttt{.git/HEAD}, který obsahuje její název.
@@ -38,7 +38,7 @@ Při práci s Gitem se setkáme s pojmy \emph{working tree}, \emph{index} a \tex
 Příkaz rebase slouží k přepisování historie commitů tak, že aplikuje vybranou posloupnost commitů na jiný výchozí commit.
 Výsledkem této operace je nová posloupnost commitů, které se liší od původních.
 Commit objekt obsahuje mimo jiné odkaz na svého předchůdce.
-Při provedení operace rebase dochází ke změně tohoto odkazu, což vede ke změně kontrolního součtu, a tedy ke vzniku nového commitu.
+Při provedení operace rebase dochází ke změně tohoto odkazu, což vede ke změně hashe, a tedy ke vzniku nového commitu.
 Příkaz rebase lze aplikovat i na vybranou část historie, což je využíváno zejména v interaktivním režimu.
 V tomto režimu je uživateli poskytnut soubor \texttt{todo}, který obsahuje seznam instrukcí určujících, jakým způsobem bude s jednotlivými commity naloženo.
 Repozitář se přitom nachází ve stavu, kdy poslední commit (HEAD) je daný výchozí commit.
