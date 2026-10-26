@@ -68,7 +68,7 @@ Seznam \texttt{std::list} ze standardní knihovny také nevyhovuje.
 Akce potřebujeme rozdělovat na části, spojovat je, odebírat a poté vracet zpět do seznamu.
 Prvky \texttt{std::list} však vlastní kontejner a jejich pozice je určena iterátorem, takže bychom si museli pamatovat iterátor ke každé akci a odebrané akce přesouvat do pomocných seznamů.
 Ve vlastním seznamu, kde každá akce zná svého předchůdce a následníka, lze tyto operace provádět přímo.
-Jednu akci budeme reprezentovat strukturou \texttt{Action}, která bude zatím obsahovat čtyři položky: typ akce, commit (\texttt{git_commit}), který je argumentem akce, ukazatel na předchozí akci a ukazatel na následující akci.
+Jednu akci budeme reprezentovat strukturou \texttt{Action}, která bude zatím obsahovat čtyři položky: typ akce, commit (\texttt{git\_commit}), který je argumentem akce, ukazatel na předchozí akci a ukazatel na následující akci.
 
 \section{Simulování \texttt{rebase}}
 
@@ -78,27 +78,47 @@ Bez něj nelze žádný commit ze seznamu aplikovat.
 Tento commit zjistíme ze souboru \texttt{rebase-merge/onto}, který obsahuje jeden řádek s hashem cílového commitu.
 Po získání počátečního stavu stačí postupně aplikovat změny jednotlivých commitů ze seznamu a vytvářet z nich nové commity.
 Pokud bychom z výsledku aplikace změn aktuálního commitu nevytvořili nový commit, neměli bychom při aplikaci následujícího commitu správný výchozí stav a simulace by neodpovídala skutečnému průběhu \texttt{rebase}.
-K aplikaci změn můžeme použít funkci \texttt{git\_cherrypick\_commit}, která aplikuje změny zvoleného commitu a výsledek vrací jako index (\texttt{git_index}).
+K aplikaci změn můžeme použít funkci \texttt{git\_cherrypick\_commit}, která aplikuje změny zvoleného commitu a výsledek vrací jako index (\texttt{git\_index}).
 Tento index je pouze v paměti, nemění pracovní adresář a je možné pomocí \text{git\_index\_write\_tree\_to} vytvořit strom, který už bude Git registovat.
 Tímto způsobem dostaneme správný průběh \texttt{rebase}, ale při změně jednotlivých akcí jsme nuceni všechny následující commity znovu vytvořit.
-Knihovna také nabízí \texttt{git\_merge\_trees}, která místo commitů požaduje stromy a umožňuje oproti \texttt{git\_cherrypick\_commit} specifikovat předchůdce.
-Strom commitu lze získat pomocí funkce \texttt{git\_commit\_tree} a pomocí předchozí funkce se vyhneme vytvářením commitů.
-Ve struktuře \texttt{Action} budeme navíc uchovávat strom (\texttt{git\_tree}), který vznikne sloučením stromu commitu z akce se stromem uloženým v předchozí akci.
-Strom tak představuje stav repozitáře po provedení dané akce.
+Knihovna také nabízí \texttt{git\_merge\_trees}, která místo commitů požaduje stromy a oproti \texttt{git\_cherrypick\_commit} musíme specifikovat předchůdce.
+Předchůce dostaneme ze stromu nadřazeného (\emph{parent}) commitu \texttt{Action}, pokud bychom použili strom commitu z předchozí \texttt{Action}, tak dostaneme nesprávné změny.
+Strom commitu získáme pomocí \texttt{git\_commit\_tree} a u každé \texttt{Action} budeme udržovat strom vzniklý ze sloučení stromu commitu se stromem uloženým v předchozí \texttt{Action}.
+Místo práce s commity budeme pracovat se stromy ze kterých později vytvoříme commity a které představují stav repozitáře po provedení dané akce.
 Při změně seznamu akcí proto stačí zopakovat simulaci od první změněné akce až do konce seznamu, protože stromy akcí před ní zůstávají platné.
 Bez uloženého stromu bychom museli při každé změně simulovat celý průběh od začátku.
 
+% TODO: Algo + správnost
+% TODO: napsat co je ancestor in merge_trees
 
 \subsection{Konflikty}
 \label{sec:conflicts}
 
-Při sloučování může vzniknout konflikt, který jsme schopni zjistit pomocí \texttt{git_index_has_conflicts}, pak nelze takový index převést na strom a ani pokračovat v simulaci.
+Při sloučování může vzniknout konflikt, který jsme schopni zjistit pomocí \texttt{git\_index\_has\_conflicts}, pak nelze takový index převést na strom a ani pokračovat v simulaci.
+Z \texttt{Action} nejsme schopni zjistit, zdali danná akce ho způsobila nebo jestli kvůli dřívějšímu konfliktu neobsahu strom.
+Proto do struktury \texttt{Action} přidáme položku, která nám umožní rozlišit konflikt.
+Tuto položku budeme také později potřebovat na rozpoznávání \texttt{Action} bez konfliktu a s vyřešeným konfliktem.
+Kromě detekce konfliktu může s konfliktem dále pracovat.
+V aplikaci nemůžeme narazit na situaci, kdy bychom měli více než jeden konflikt, protože pracujeme nad jedné lineární větvi, kde při vzniku konfliktu zbylé akce neprovádíme.
+Z konfliktu jsme schopni získat soubory, které ho způsobují a pomocí následujícího algoritmu i všechny stromy které je modifikují.
 
+Na začátku známe z konfliktu soubory i jejich \texttt{git\_oid}, abychom dostaly předchozí verze souborů nejdříve vytvoříme \emph{diff} mezi aktuální \texttt{Action} a předchozí.
+V tomto \emph{diff} hledáme \texttt{git\_oid} shodné s konfliktními soubory, tak že porovnáváme \texttt{git\_oid} s novější verzí souboru.
+Při nalezení shody si zapamatujeme starší verzi a na konci hledání nahradíme \texttt{git\_oid} nalezených souborů.
+Musíme však odchytit případ kdy je soubor vytvořen, protože po nahrazujeme \texttt{git\_oid} za prázné.
+Pokud by v dalši iteraci \emph{diff} obsahoval smazaný soubor, pak by všechny prázdné \texttt{git\_oid} ukazovaly na tento soubor.
+Tento případ snadno vyřešíme kontrolou prázdnosti hledaného \texttt{git\_oid}.
+V poslední iteraci nemáme předchozí \texttt{Action} a použijeme proto \texttt{rebase-merge/onto}.
+
+% TODO: Obrázek o prázdném git_oid
+
+% TODO: napsat proc potrebujeme stav u akci (libgit2 error), co jsme schopni zjistit o konfliktu (soubory), zmínit rerere a proč ho zatím nepodporujeme, 
 
 %TODO: Jak vzniknou (ne jak, ale proč). Co jsme schopni udělat a neudělat (pokračovat v simulaci, zobrazit diff, ...).
-% Jak vyřešit "reword" 
 
 % TODO: proč podporujeme "edit" a pokud ho podporujeme, pak proč ne ostatní "exec" a "break".
+
+\subsection{Řešení konfliktů}
 
 \subsection{Akce \texttt{reword}}
 
