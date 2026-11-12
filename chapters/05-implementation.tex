@@ -13,17 +13,17 @@ Nejprve se podíváme přímé využítí příkazu \texttt{git}.
 V takovém by bylo možné buď přibalit ke vznikající aplikaci konkrétní verzi Gitu, nebo se spolehnout na verzi nainstalovanou v prostředí uživatele.
 V obou případech by bylo nutné implementovat mechanismus pro spouštění příkazů a následné zpracování jejich výstupu.
 Dalším potenciálním problémem jsou rozdíly mezi jednotlivými verzemi Gitu, které se mohou projevit například změnou formátu výstupu nebo dostupných argumentů příkazů.
-Alternativním řešením je využití knihovny LibGit2.
+Alternativním řešením je využití knihovny libgit2.
 Ačkoli tato knihovna ve verzi [1.9]\cite{libgit2-source} neposkytuje všechny funkcionality dostupné prostřednictvím příkazového nástroje Git, nabízí základní operace potřebné pro práci s repozitáři.
 Její použití zároveň odstraňuje nutnost zpracovávat textový výstup příkazů a umožňuje pracovat s některými operacemi přímo v paměti místo prácí na disku.
-Knihovna LibGit2 je implementována v jazyce C a pro další programovací jazyky jsou k dispozici odpovídající rozhraní, ale které nejsou provozovány autory této knihovny.
-S ohledem na uvedené výhody a požadavky aplikace byla pro komunikaci se systémem Git zvolena knihovna LibGit2.
+Knihovna libgit2 je implementována v jazyce C a pro další programovací jazyky jsou k dispozici odpovídající rozhraní, ale které nejsou provozovány autory této knihovny.
+S ohledem na uvedené výhody a požadavky aplikace byla pro komunikaci se systémem Git zvolena knihovna libgit2.
 
 Pro implementaci aplikace byl zvolen programovací jazyk C++.
 Hlavním důvodem této volby jsou dosavadní znalosti autora, které umožňují efektivnější vývoj a usnadňují orientaci v implementovaném kódu.
 Další výhodou jazyka C++ je podpora idiomu RAII (Resource Acquisition Is Initialization), který umožňuje svázat správu zdrojů s životním cyklem objektů.
 V neposlední řadě umožňuje C++ vytvářet nativní aplikace s relativně malým množstvím externích běhových závislostí, což zjednodušuje jejich distribuci a nasazení v prostředí uživatele.
-Existuje rozhraní pro knihovnu LibGit2, ale toto rozhraní není udržované a je zastaralé []\cite{qt-libgit2-binding}.
+Existuje rozhraní pro knihovnu libgit2, ale toto rozhraní není udržované a je zastaralé []\cite{qt-libgit2-binding}.
 
 Pro implementaci grafického uživatelského rozhraní byla zvolena knihovna Qt.
 Grafická podoba aplikace byla upřednostněna před terminálovým rozhraním především s ohledem na uživatelskou přívětivost.
@@ -68,7 +68,7 @@ Seznam \texttt{std::list} ze standardní knihovny také nevyhovuje.
 Akce potřebujeme rozdělovat na části, spojovat je, odebírat a poté vracet zpět do seznamu.
 Prvky \texttt{std::list} však vlastní kontejner a jejich pozice je určena iterátorem, takže bychom si museli pamatovat iterátor ke každé akci a odebrané akce přesouvat do pomocných seznamů.
 Ve vlastním seznamu, kde každá akce zná svého předchůdce a následníka, lze tyto operace provádět přímo.
-Jednu akci budeme reprezentovat strukturou \texttt{Action}, která bude zatím obsahovat čtyři položky: typ akce, commit (\texttt{git\_commit}), který je argumentem akce, ukazatel na předchozí akci a ukazatel na následující akci.
+Jednu akci budeme reprezentovat strukturou \texttt{Action}, která bude obsahovat tyto položky: typ akce, commit (\texttt{git\_commit}), který je argumentem akce, modifikovanou zprávu (\texttt{reword} akce) a ukazatele na předchozí a na následující akci.
 
 \section{Simulování \texttt{rebase}}
 
@@ -79,28 +79,51 @@ Tento commit zjistíme ze souboru \texttt{rebase-merge/onto}, který obsahuje je
 Po získání počátečního stavu stačí postupně aplikovat změny jednotlivých commitů ze seznamu a vytvářet z nich nové commity.
 Pokud bychom z výsledku aplikace změn aktuálního commitu nevytvořili nový commit, neměli bychom při aplikaci následujícího commitu správný výchozí stav a simulace by neodpovídala skutečnému průběhu \texttt{rebase}.
 K aplikaci změn můžeme použít funkci \texttt{git\_cherrypick\_commit}, která aplikuje změny zvoleného commitu a výsledek vrací jako index (\texttt{git\_index}).
-Tento index je pouze v paměti, nemění pracovní adresář a je možné pomocí \text{git\_index\_write\_tree\_to} vytvořit strom, který už bude Git registovat.
+Tento index je pouze v paměti, nemění pracovní adresář a je možné pomocí \texttt{git\_index\_write\_tree\_to} vytvořit strom, který už bude uložený na disku a Git bude registovat.
 Tímto způsobem dostaneme správný průběh \texttt{rebase}, ale při změně jednotlivých akcí jsme nuceni všechny následující commity znovu vytvořit.
-Knihovna také nabízí \texttt{git\_merge\_trees}, která místo commitů požaduje stromy a oproti \texttt{git\_cherrypick\_commit} musíme specifikovat předchůdce.
-Předchůce dostaneme ze stromu nadřazeného (\emph{parent}) commitu \texttt{Action}, pokud bychom použili strom commitu z předchozí \texttt{Action}, tak dostaneme nesprávné změny.
-Strom commitu získáme pomocí \texttt{git\_commit\_tree} a u každé \texttt{Action} budeme udržovat strom vzniklý ze sloučení stromu commitu se stromem uloženým v předchozí \texttt{Action}.
+Knihovna také nabízí \texttt{git\_merge\_trees}, která místo commitů vyžaduje stromy a oproti \texttt{git\_cherrypick\_commit} musíme specifikovat strom předka (\emph{ancestor tree}).
+Strom předka představuje výchozí stav repozitáře, ze kterého vycházejí porovnávané verze.
+Pro \texttt{git\_cherrypick\_commit} je strom předka zvolen strom rodičovského commitu (\emph{parent commit tree}), na který jsou změny aplikovány.
+V našem případě je strom rodičovského commitu v \texttt{Action} naším předkem, jiná volba předka je nesprávná a získáme nesprávné změny.
+% TODO: ancestor obrazek:
+% A{} -> B{z}, C{x} -> D{x,y}
+% ancestor = A
+% D na B -> {x,y,z} // spatně, x je změna v C
+% ancestor = C
+% D na B -> {z,y} // dobře
+Strom commitu získáme pomocí \texttt{git\_commit\_tree} a pro každou \texttt{Action} budeme udržovat strom vzniklý ze sloučení stromu commitu se stromem uloženým v předchozí \texttt{Action}.
 Místo práce s commity budeme pracovat se stromy ze kterých později vytvoříme commity a které představují stav repozitáře po provedení dané akce.
 Při změně seznamu akcí proto stačí zopakovat simulaci od první změněné akce až do konce seznamu, protože stromy akcí před ní zůstávají platné.
 Bez uloženého stromu bychom museli při každé změně simulovat celý průběh od začátku.
 
+% TODO: algo na cherrypick/rebase bez konfliktů
+
 % TODO: Algo + správnost
-% TODO: napsat co je ancestor in merge_trees
 
 \subsection{Konflikty}
 \label{sec:conflicts}
 
-Při sloučování může vzniknout konflikt, který jsme schopni zjistit pomocí \texttt{git\_index\_has\_conflicts}, pak nelze takový index převést na strom a ani pokračovat v simulaci.
-Z \texttt{Action} nejsme schopni zjistit, zdali danná akce ho způsobila nebo jestli kvůli dřívějšímu konfliktu neobsahu strom.
-Proto do struktury \texttt{Action} přidáme položku, která nám umožní rozlišit konflikt.
-Tuto položku budeme také později potřebovat na rozpoznávání \texttt{Action} bez konfliktu a s vyřešeným konfliktem.
-Kromě detekce konfliktu může s konfliktem dále pracovat.
-V aplikaci nemůžeme narazit na situaci, kdy bychom měli více než jeden konflikt, protože pracujeme nad jedné lineární větvi, kde při vzniku konfliktu zbylé akce neprovádíme.
-Z konfliktu jsme schopni získat soubory, které ho způsobují a pomocí následujícího algoritmu i všechny stromy které je modifikují.
+Při sloučování může vzniknout konflikty, které jsme schopni zjistit pomocí \texttt{git\_index\_has\_conflicts}, pak nelze tento index převést na strom a ani pokračovat v simulaci kvůli chybějcímu stromu.
+Pokud bychom se pokusili zapsat index s konfliktem na disk pomocí \texttt{git\_index\_write\_tree\_to}, pak tato funkce vrací chybový kód.
+Z \texttt{Action} a uloženého stromu nejsme schopni zjistit, zdali daná akce způsobila konflikt nebo jestli kvůli dřívějšímu konfliktu neobsahuje strom.
+Proto si kromě výsledného stromu pro \texttt{Action} budeme ukládat i stav konfliktu.
+Tento stav nám umožní rozlišit akci s konfliktem a akci, která nebyla aplikována kvůli existenci konfliktu v předchozích akcích.
+Při simulaci narazíme na nejvýše jeden index s konflikty, protože pracujeme na jediné lineární větvi.
+Kromě detekce konfliktů z indexu můžeme dále s konflikty dále pracovat.
+Knihovna libgit2 poskytuje iteraci nad konflikty pomocí \texttt{git\_index\_conflict\_iterator\_new} a \texttt{git\_index\_conflict\_next}, které pro každý konfliktní soubor vracejí trojici záznamů \emph{ancestor}, \emph{our} a \emph{their}, přičemž každý z těchto záznamů je reprezentován ukazatelem na strukturu \texttt{git\_index\_entry}, která obsahuje kromě vlastností souboru také \texttt{git\_oid} pomocí jehož lze získat jeho obsah.
+Na základě těchto záznamů lze identifikovat téměř všechny akce \texttt{Action}, které modifikují dané soubory.
+Soubory z jednotlivých záznamů interpretujeme takto: \textbf{\emph{our}} -- soubor ze stromu aplikovaného commitu, \textbf{\emph{ancestor}} -- soubor z rodičovského stromu aplikováného commitu, \textbf{\emph{their}} -- soubor z výsledného stromu předchozí \texttt{Action}.
+
+Identifikace \texttt{Action} modifikujících konfliktních souborů probíhá podle následujícího algoritmu.
+Na vstupu algoritmu máme záznamy(\emph{our}, \emph{their}, \emph{ancestor}) všech konfliktních souborů a posloupnost stromů.
+Nejdříve se podíváme na situace, kdy pro soubor chybí některý ze záznamů:
+\begin{itemize}
+    \item soubor bez záznamu \emph{our} a se záznamem \emph{their} \(\Rightarrow\) soubor odstraněný v aplikovaném commitu. 
+    \item soubor se záznamem \emph{our} a bez záznamu \emph{their} \(\Rightarrow\) soubor odstraněný ve výsledku předchozí \texttt{Action}.
+    \item soubor bez záznamu \emph{our} a \emph{their} \(\Rightarrow\) soubor odstraněný v obou porovnávaných stromech.
+\end{itemize}
+
+
 
 Na začátku známe z konfliktu soubory i jejich \texttt{git\_oid}, abychom dostaly předchozí verze souborů nejdříve vytvoříme \emph{diff} mezi aktuální \texttt{Action} a předchozí.
 V tomto \emph{diff} hledáme \texttt{git\_oid} shodné s konfliktními soubory, tak že porovnáváme \texttt{git\_oid} s novější verzí souboru.
@@ -110,7 +133,6 @@ Pokud by v dalši iteraci \emph{diff} obsahoval smazaný soubor, pak by všechny
 Tento případ snadno vyřešíme kontrolou prázdnosti hledaného \texttt{git\_oid}.
 V poslední iteraci nemáme předchozí \texttt{Action} a použijeme proto \texttt{rebase-merge/onto}.
 
-% TODO: Obrázek o prázdném git_oid
 
 % TODO: napsat proc potrebujeme stav u akci (libgit2 error), co jsme schopni zjistit o konfliktu (soubory), zmínit rerere a proč ho zatím nepodporujeme, 
 
@@ -135,39 +157,4 @@ Nejdříve se v sekci ... budeme zabývat ...
 
 \section{Rozdělování jednotlivých akcí}
 
-Prvním problémem se kterým se setkáme při psaní aplikace na práci s rebase je samotný proces.
-Git pro rebase volá editor s argumentem, který je todo soubor.
-Pokud tento editor neexistuje nebo skončí s chybovým kódem, tak je rebase zahozen, v jiném případě vykoná přikazy v todo souboru.
-Tento editor je nastaven buď v konfiguraci gitu nebo pomocí promněné prostředí \texttt{GIT\_SEQUENCE\_EDITOR}.
-Pro vývoj této aplikace je řešením tohoto problému nastavení této promněné na náš program, kdy dostaneme cestu k todo souboru jako argument.
-Přerušení rebase lze několika způsoby, buď můžeme zavolat "rebase --abort" nebo aby editor s todo souborem skončil s nenulovým exit kódem.
-Protože používáme LibGit2, tak nám nezbývá nic jiného než skončit s nenulovým exit kódem.
-To zapříčiní, že se přeruší rebase a dostaneme hlášku, že editor skončil s chybou.
-
-Po úspěšném zpracování souboru již jen zobrazit posloupnost akcí a jejich výslednou změněnou historii.
-Budeme chtít zobrazovat rozdíly mezi jednotlivými po sobě jdoucími akcemi, aby je bylo možné rozdělovat.
-Pro určení rozdílu mezi dvěma akcemi jsme nuceni simulovat částečný průběh rebase.
-Simulaci stačí zastavit v okamžiku, kdy jsme odsimulovali obě akce mezi kterými chceme udělat rozdíl.
-Protože je toto časově náročná operace, tak se vyplatí udržovat u každé akce výsledek simulace v daném okamžiku.
-Na uložení výsledku simulace použijeme strom. 
-U ukládání průběhu similace musíme vyřešit speciální případ a to je příkaz 4drop4.
-Akce s 4drop4 nemění výsledný strom a chová se stejně jako kdyby daná akce neexistovala.
-U této akce si stačí uložit stejný výsledek simulace jako u předchozího. 
-Při jakékoliv změně akcí stačí simulaci spustit od akce, která předchází první změněné akci.
-Nakonec pro získání rozdílu mezi libovolnými akcemi stačí porovnat jejich stromy.
-
-Pro zobrazení rozdílu a umožnění další práci s ním, musíme rozdíl rozdělit na části. 
-Nejdříve ho rozdělíme na jednotlivé soubory, pak na části (hunks) a nakonec na řádky.
-U každého řádku si budeme udržovat kromě obsahu také do jaké části spadá a zdali byl vybrán do rozdělení.
-Rozdíly jednotlivých souborů budeme zobrazovat pomocí QPlainTextEdit a jednotlivé řádky budeme stylovat s QTextEdit::ExtraSelection.
-
-Pro rozdělení řádků musíme být schopni zjistit, které řádky byli vybrány.
-Každý řádek má kromě stylu také vlastnosti, jednou z nich je QTextFormat::UserProperty která umožňuje dát řádku libovolné data.
-My budeme ukládat zde pravdivostní hodnotu, zda je řádek vybrán myší.
-Výběr řádku budeme řešit při změně výběru (QPlainTextEdit::selectionChanged).
-Po výběru se při stisknutí pravého tlačítka myši zobrazí kontextové menu ve kterém budou možnosti jak s výběrem pracovat.
-Výběr řádků k rozdělení můžeme rozšířit na celou část nebo soubor.
-K výběru celé části nám pomůže, že u každého řádku víme do které části patří a tak stačí prozkoumat přilehlé řádky a porovnat do kterých částí patří.
-Když už nastává okamžik k rozdělení tak z vybraných řádků vytvoříme patch a pomocí něho aplikujeme změny a získáme strom s vybranými řádky.
-Stačí nyní vytvořit commit z tohoto stromu a jako další vytvořit commit s původním stromem, tím rozdělíme původní commit na dva.
 
