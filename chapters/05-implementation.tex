@@ -115,14 +115,32 @@ Na základě těchto záznamů lze identifikovat téměř všechny akce \texttt{
 Soubory z jednotlivých záznamů interpretujeme takto: \textbf{\emph{our}} -- soubor ze stromu aplikovaného commitu, \textbf{\emph{ancestor}} -- soubor z rodičovského stromu aplikováného commitu, \textbf{\emph{their}} -- soubor z výsledného stromu předchozí \texttt{Action}.
 
 Identifikace \texttt{Action} modifikujících konfliktních souborů probíhá podle následujícího algoritmu.
-Na vstupu algoritmu máme záznamy(\emph{our}, \emph{their}, \emph{ancestor}) všech konfliktních souborů a posloupnost stromů.
-Nejdříve se podíváme na situace, kdy pro soubor chybí některý ze záznamů:
+Vstupem algoritmu je seznam konfliktních souborů spolu s jejich záznamy \emph{our}, \emph{their} a \emph{ancestor} a posloupnost výsledných stromů jednotlivých \texttt{Action}. Stromy jsou uspořádány podle pořadí odpovídajících akcí, a to od poslední nekonfliktní \texttt{Action} k první \texttt{Action}.
+Pro konfliktní soubor mohou některé záznamy chybět, což znamená, že daný soubor není přítomen v odpovídajícím stromu.
+Algoritmus postupně prochází posloupnost stromů a vždy porovnává dvě po sobě jdoucí verze.
+V rozdílu mezi těmito stromy zjišťuje, jestli některá ze změn se týká konfliktního souboru.
+Na začátku algoritmu pro každý konfliktní soubor určíme a uložíme jeho cestu.
+Zároveň zaznamenáme, zda daný soubor v konfliktním indexu chybí, tedy zda pro něj není k dispozici záznam \emph{our}.
+Pokud chybí některá z položek \emph{our} nebo \emph{their}, určíme cestu podle následujících pravidel:
 \begin{itemize}
-    \item soubor bez záznamu \emph{our} a se záznamem \emph{their} \(\Rightarrow\) soubor odstraněný v aplikovaném commitu. 
-    \item soubor se záznamem \emph{our} a bez záznamu \emph{their} \(\Rightarrow\) soubor odstraněný ve výsledku předchozí \texttt{Action}.
-    \item soubor bez záznamu \emph{our} a \emph{their} \(\Rightarrow\) soubor odstraněný v obou porovnávaných stromech.
+    \item Chybí-li záznam \emph{our}, ale záznam \emph{their} je přítomen, soubor není přítomen ve stromu aplikovaného commitu. Použijeme cestu ze záznamu \emph{their}.
+    \item Je-li záznam \emph{our} přítomen, ale záznam \emph{their} chybí, soubor není přítomen ve výsledném stromu předchozí \texttt{Action}. Použijeme cestu ze záznamu \emph{our}.
+    \item Chybí-li oba záznamy \emph{our} a \emph{their}, soubor není přítomen ani v jednom ze stromů. Pokud je k dispozici záznam \emph{ancestor}, použijeme cestu z něho.
+\end{itemize}
+Pokud chybí všechny tři záznamy, cestu souboru nelze určit a soubor se dále nezpracovává.
+Zbývá případ, kdy jsou přítomny záznamy \emph{our} a \emph{their}.
+V první iteraci algoritmus porovnává stromy, které předcházely vzniku konfliktu. 
+Záznam \emph{our} však obsahuje cestu převzatou z konfliktního indexu, zatímco záznam \emph{their} obsahuje cestu odpovídající prvnímu porovnávanému stromu.
+Z tohoto důvodu v tomto případě použijeme cestu ze záznamu \emph{their}.
+V každé iteraci algoritmu porovnáme stromy a pro každý změněný soubor provedeme následující:
+\begin{itemize}
+    \item Hledaný soubor existuje v novějším stromu. Pokud změna souboru spočívala ve vytvoření totoho souboru, pak již tento soubor v následujícíh iteracích nehledáme, jinak změníme hledanou cestu pomocí cesty ze staršího stromu a existenci souboru, tím ošetříme situace kdy byl soubor přejmenován.
+    \item Hledaný soubor existuje ve starším stromu, má záznam o smazání a změna spočívala ve smazání nebo přejmenování. Poté tento soubor již nehledáme, TODO:
 \end{itemize}
 
+
+Pro každý vstupní soubor si zapamatujeme existenci záznamu \emph{our} a relativní cestu souboru vzhledem k repozitáři.
+Cestu k souboru dostaneme ze záznamů, ale nemůžeme volit libovolný kvůli  prvního nechybějícího záznamu v tomto pořadí \emph{their}, \emph{our}, \emph{ancestor}.
 
 
 Na začátku známe z konfliktu soubory i jejich \texttt{git\_oid}, abychom dostaly předchozí verze souborů nejdříve vytvoříme \emph{diff} mezi aktuální \texttt{Action} a předchozí.
