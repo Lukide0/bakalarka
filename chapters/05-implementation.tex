@@ -115,12 +115,12 @@ Na základě těchto záznamů lze identifikovat téměř všechny akce \texttt{
 Soubory z jednotlivých záznamů interpretujeme takto: \textbf{\emph{our}} -- soubor ze stromu aplikovaného commitu, \textbf{\emph{ancestor}} -- soubor z rodičovského stromu aplikováného commitu, \textbf{\emph{their}} -- soubor z výsledného stromu předchozí \texttt{Action}.
 
 Identifikace \texttt{Action} modifikujících konfliktních souborů probíhá podle následujícího algoritmu.
-Vstupem algoritmu je seznam konfliktních souborů spolu s jejich záznamy \emph{our}, \emph{their} a \emph{ancestor} a posloupnost výsledných stromů jednotlivých \texttt{Action}. Stromy jsou uspořádány podle pořadí odpovídajících akcí, a to od poslední nekonfliktní \texttt{Action} k první \texttt{Action}.
+Vstupem algoritmu je seznam konfliktních souborů spolu s jejich záznamy \emph{our}, \emph{their} a \emph{ancestor}, posloupnost jednotlivých akcí s jejich výslednými stromy a strom na který jsou akce aplikovány. Akce jsou uspořádány podle pořadí odpovídajících akcí, a to od poslední nekonfliktní \texttt{Action} k první \texttt{Action}.
 Pro konfliktní soubor mohou některé záznamy chybět, což znamená, že daný soubor není přítomen v odpovídajícím stromu.
 Algoritmus postupně prochází posloupnost stromů a vždy porovnává dvě po sobě jdoucí verze.
 V rozdílu mezi těmito stromy zjišťuje, jestli některá ze změn se týká konfliktního souboru.
 Na začátku algoritmu pro každý konfliktní soubor určíme a uložíme jeho cestu.
-Zároveň zaznamenáme, zda daný soubor v konfliktním indexu chybí, tedy zda pro něj není k dispozici záznam \emph{our}.
+Zároveň zaznamenáme \texttt{removed}, zda daný soubor v konfliktním indexu chybí, tedy zda pro něj není k dispozici záznam \emph{our}.
 Pokud chybí některá z položek \emph{our} nebo \emph{their}, určíme cestu podle následujících pravidel:
 \begin{itemize}
     \item Chybí-li záznam \emph{our}, ale záznam \emph{their} je přítomen, soubor není přítomen ve stromu aplikovaného commitu. Použijeme cestu ze záznamu \emph{their}.
@@ -135,30 +135,33 @@ Z tohoto důvodu v tomto případě použijeme cestu ze záznamu \emph{their}.
 V každé iteraci algoritmu porovnáme stromy a pro každý změněný soubor provedeme následující:
 \begin{itemize}
     \item Hledaný soubor existuje v novějším stromu. Pokud změna souboru spočívala ve vytvoření totoho souboru, pak již tento soubor v následujícíh iteracích nehledáme, jinak změníme hledanou cestu pomocí cesty ze staršího stromu a existenci souboru, tím ošetříme situace kdy byl soubor přejmenován.
-    \item Hledaný soubor existuje ve starším stromu, má záznam o smazání a změna spočívala ve smazání nebo přejmenování. Poté tento soubor již nehledáme, TODO:
+    \item Hledaný soubor existuje ve starším stromu, má záznam \texttt{removed} a změna spočívala ve smazání nebo přejmenování. Poté tomuto souboru odstraníme záznam \texttt{removed}.
 \end{itemize}
+Při provedení libovolné operace víme, že nověší strom obsahuje hledaný konfliktní soubor a i \texttt{Action}, která je sním spojená.
+Poslední iterace se lišší tím, že porovnáváme výsledný strom první \texttt{Action} a strom na který je akce aplikována.
+Po skončení algoritmu známe všechny \texttt{Action}, které mění konfliktní soubory.
 
+\subsection{Řešení konfliktů}
 
-Pro každý vstupní soubor si zapamatujeme existenci záznamu \emph{our} a relativní cestu souboru vzhledem k repozitáři.
-Cestu k souboru dostaneme ze záznamů, ale nemůžeme volit libovolný kvůli  prvního nechybějícího záznamu v tomto pořadí \emph{their}, \emph{our}, \emph{ancestor}.
-
-
-Na začátku známe z konfliktu soubory i jejich \texttt{git\_oid}, abychom dostaly předchozí verze souborů nejdříve vytvoříme \emph{diff} mezi aktuální \texttt{Action} a předchozí.
-V tomto \emph{diff} hledáme \texttt{git\_oid} shodné s konfliktními soubory, tak že porovnáváme \texttt{git\_oid} s novější verzí souboru.
-Při nalezení shody si zapamatujeme starší verzi a na konci hledání nahradíme \texttt{git\_oid} nalezených souborů.
-Musíme však odchytit případ kdy je soubor vytvořen, protože po nahrazujeme \texttt{git\_oid} za prázné.
-Pokud by v dalši iteraci \emph{diff} obsahoval smazaný soubor, pak by všechny prázdné \texttt{git\_oid} ukazovaly na tento soubor.
-Tento případ snadno vyřešíme kontrolou prázdnosti hledaného \texttt{git\_oid}.
-V poslední iteraci nemáme předchozí \texttt{Action} a použijeme proto \texttt{rebase-merge/onto}.
-
+Simulace při nalezení konfliktu nemůže pokračovat a musíme konflikt vyřešit.
+Konflikt v souboru je vyznačen značkami a nejčastěji se sním můžeme setka při slučování větví se značkami \verb|<<<<<<<<<| a \verb|>>>>>>>>>|, kde text mezi značkami je část obsahu obou souborů tvořící konflikt rozdělený \texttt{=========}.
+Při řešení takového konfliktu máme několik možností jeho vyřešení:
+\begin{itemize}
+    \item Celý soubor smažeme.
+    \item Modifikujeme soubor příjmutím jedné z variant nebo vlastním řešením.
+\end{itemize}
+Pro úspěšné vyřešení konfliktu se musí zavolat \texttt{git add <file>} a po vyřešení všech konfliktů můžeme vytvořit výsledný slučovací commit.
+Při konfliktu v rebase se místo vytváření commitu volá \texttt{git rebase \-\-continue} a poté rebase pokračuje dál.
+Git také umožňuje řešení konfliktu uložit a při pozdějším nalezení stejného konfliktu se použije uložené řešení.
+Tato funkce je \texttt{git rerere}(reuse recorded resolution) a lze ji zapnout globálně pomocí \texttt{git config \-\-global rerere.enabled true}.
+Jedná se o jednu z funkcí, kterou libgit2 zatím nepodporuje a abychom jí mohli využít v naší aplikaci museli bychom kombinovat práci s knihovnou libgit2 a aplikací git, proto tuto funkcionalitu nebudeme podporovat.
+Pro vyřešení našich konfliktů stačí si zapamatovat trojici s původním stromem, aplikovaným commitem a stromem s vyřešeným commitem.
+Při narazení v simulaci na konflikt se podíváme, zdali pro konflikt máme řešení a po jeho nalezení ho použijeme.
 
 % TODO: napsat proc potrebujeme stav u akci (libgit2 error), co jsme schopni zjistit o konfliktu (soubory), zmínit rerere a proč ho zatím nepodporujeme, 
 
-%TODO: Jak vzniknou (ne jak, ale proč). Co jsme schopni udělat a neudělat (pokračovat v simulaci, zobrazit diff, ...).
+% TODO: proč podporujeme "edit" a pokud ho podporujeme, pak proč ne ostatní "exec" a "break". Napsat o strukture diff 
 
-% TODO: proč podporujeme "edit" a pokud ho podporujeme, pak proč ne ostatní "exec" a "break".
-
-\subsection{Řešení konfliktů}
 
 \subsection{Akce \texttt{reword}}
 
