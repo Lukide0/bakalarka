@@ -155,27 +155,50 @@ Při konfliktu v rebase se místo vytváření commitu volá \texttt{git rebase 
 Git také umožňuje řešení konfliktu uložit a při pozdějším nalezení stejného konfliktu se použije uložené řešení.
 Tato funkce je \texttt{git rerere}(reuse recorded resolution) a lze ji zapnout globálně pomocí \texttt{git config \-\-global rerere.enabled true}.
 Jedná se o jednu z funkcí, kterou libgit2 zatím nepodporuje a abychom jí mohli využít v naší aplikaci museli bychom kombinovat práci s knihovnou libgit2 a aplikací git, proto tuto funkcionalitu nebudeme podporovat.
-Pro vyřešení našich konfliktů stačí si zapamatovat trojici s původním stromem, aplikovaným commitem a stromem s vyřešeným commitem.
-Při narazení v simulaci na konflikt se podíváme, zdali pro konflikt máme řešení a po jeho nalezení ho použijeme.
+Pro vyřešení našich konfliktů stačí si zapamatovat trojici složenou z původního stromu, aplikovaného commitu a stromu s vyřešeným commitem.
+Při narazení v simulaci na konflikt se pokusíme najít tuto uloženou trojici a konfliktní index nahradíme za strom s vyřešeným konfliktem z této trojice.
 
 % TODO: napsat proc potrebujeme stav u akci (libgit2 error), co jsme schopni zjistit o konfliktu (soubory), zmínit rerere a proč ho zatím nepodporujeme, 
 
 % TODO: proč podporujeme "edit" a pokud ho podporujeme, pak proč ne ostatní "exec" a "break". Napsat o strukture diff 
 
+\subsection{Zápis zpět do \texttt{todo} souboru}
 
-\subsection{Akce \texttt{reword}}
-
+Většina podporovaných akcí nevyžaduje výraznější změny svého chování. 
+Výjimkou je akce \texttt{reword}, při jejímž provádění Git standardně otevře editor pro úpravu zprávy commitu a po jeho ukončení použije upravenou zprávu.
+Naše řešení nebude akci \texttt{reword} zapisovat zpět do souboru \texttt{todo}.
+Namísto toho vytvoří kopii původního commitu s upravenou zprávou, kterou bude možné změnit přímo v aplikaci.
+U akcí, které obsahují vyřešený konflikt, vytvoříme nový commit, který se od původního bude lišit pouze použitým stromem.
+Do souboru \texttt{todo} následně zapíšeme hash tohoto nového commitu.
+U ostatních akcí zapíšeme do souboru \texttt{todo} původní akci spolu s hashem původního commitu.
 
 \section{Zobrazování jednotlivých akcí}
 
-Nyní se dostáváme do okamžiku, kdy už původní textový soubor \texttt{todo} nepotřebujeme a budeme se zabývat zobrazováním seznamu a jednotlivých akcí.
-Nejdříve se v sekci ... budeme zabývat ...
-\subsection{Rozdíly dvou akcí}
+V předchozí sekci jsme popsali simulaci rebase.
+Pro pohodlnější úpravu seznamu akcí je vhodné uživateli zobrazovat rozdíly mezi stromy odpovídajícími po sobě jdoucím akcím.
+K jejich zobrazení potřebujeme znát oba porovnávané stromy, což v případě akcí s nevyřešeným konfliktem není možné.
+Získané změny nám později poslouží také jako podklad pro jejich rozdělování na menší části.
+K získání rozdílů mezi dvěma stromy nabízí libgit2 funkci \texttt{git\_diff\_tree\_to\_tree}.
+Pro přesnější identifikaci změn lze následně využít funkci \texttt{git\_diff\_find\_similar}, která na základě podobnosti dokáže rozpoznat například přejmenování nebo kopírování souborů.
+Bez jejího použití by se přejmenování souboru projevilo dvěma samostatnými záznamy, a to konkrétně odstraněním původního souboru a přidáním nového.
+Libgit2 umožňuje získaný \texttt{diff} buď procházet nebo zapsat do textové formy.
+Pro zobrazení změn a jejich další zpracování proto potřebujeme vlastní pomocnou datovou strukturu, která bude získaná data uchovávat.
+Po vytvoření \texttt{diff} využijeme funkci \texttt{git\_diff\_foreach}, pomocí které postupně projdeme jednotlivé soubory, bloky změn a jejich řádky.
+Při průchodu získáváme následující informace:
+\begin{itemize}
+    \item Pro každý soubor získáme strukturu \texttt{git\_diff\_delta}, která obsahuje typ změny a informace o souboru v obou porovnávaných stromech.
+    \item Pro každý blok změn (\emph{hunk}) získáme strukturu \texttt{git\_diff\_hunk}, která obsahuje počáteční řádek a počet řádků ve staré i nové verzi souboru.
+        Součástí struktury je také textová hlavička bloku obsahující tyto údaje a kontext změny.
+    \item Pro každý řádek v bloku získáme strukturu \texttt{git\_diff\_line}, která kromě obsahu řádku obsahuje také čísla odpovídajících řádků ve staré a nové verzi souboru.
+\end{itemize}
+
+% TODO: ukazka diff
 
 
+\section{Reprezentace simulace}
 \subsection{Přeuspořádávání akcí}
 \subsection{Změna typu akce}
-
-\section{Rozdělování jednotlivých akcí}
+\subsection{Rozdělování jednotlivých akcí}
+\subsection{Řešení konfliktů}
 
 
