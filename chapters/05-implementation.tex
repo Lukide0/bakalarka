@@ -71,6 +71,7 @@ Ve vlastním seznamu, kde každá akce zná svého předchůdce a následníka, 
 Jednu akci budeme reprezentovat strukturou \texttt{Action}, která bude obsahovat tyto položky: typ akce, commit (\texttt{git\_commit}), který je argumentem akce, modifikovanou zprávu (\texttt{reword} akce) a ukazatele na předchozí a na následující akci.
 
 \section{Simulování \texttt{rebase}}
+\label{sec:simulation}
 
 V této části se zaměříme na simulaci průběhu \texttt{rebase} a hledání konfliktů.
 K simulaci kromě seznamu akcí potřebujeme znát také commit, na který se \texttt{rebase} aplikuje.
@@ -194,9 +195,19 @@ Při průchodu získáváme následující informace:
 
 % TODO: ukazka diff
 
-
 \section{Reprezentace simulace}
+
+V kapitole \ref{sec:simulation} jsme navrhli simulování rebase, v následující kapitole se zaměříme na práci se simulací. 
+Nejdříve rozebereme základní operace jako jsou přeuspořádávání a změna typu akce, později se zaměříme na rozdělování změn a řešení konfliktů.
+Ze simulace jsme schopni získat výsledek prováděného plánu, ale nemáme žádné informace předchozích výsledcích, které jsou zobrazovány.
+Při modifikaci plánu musíme ošetřit, aby nedokončené operace nebyly provedeny po přepočítání simulace.
+Pro identifikaci jednotlivých simulací budeme udržovat u plánu aktuální revizi pro kterou postačí číslo, které budeme zvětšovat při každé změně plánu a u výsledku simulace si tuto revizi zapamatujeme, abychom nepřepočítávali stejný plán.
+
 \subsection{Přeuspořádávání akcí}
+
+Podívejme se jak se mění výsledek simulaci při přesunu jedné akce.
+
+
 \subsection{Změna typu akce}
 \subsection{Rozdělování jednotlivých akcí}
 \subsection{Řešení konfliktů}
