@@ -174,6 +174,7 @@ Do souboru \texttt{todo} následně zapíšeme hash tohoto nového commitu.
 U ostatních akcí zapíšeme do souboru \texttt{todo} původní akci spolu s hashem původního commitu.
 
 \section{Zobrazování jednotlivých akcí}
+\label{sec:diff}
 
 V předchozí sekci jsme popsali simulaci rebase.
 Pro pohodlnější úpravu seznamu akcí je vhodné uživateli zobrazovat rozdíly mezi stromy odpovídajícími po sobě jdoucím akcím.
@@ -193,7 +194,17 @@ Při průchodu získáváme následující informace:
     \item Pro každý řádek v bloku získáme strukturu \texttt{git\_diff\_line}, která kromě obsahu řádku obsahuje také čísla odpovídajících řádků ve staré a nové verzi souboru.
 \end{itemize}
 
-% TODO: ukazka diff
+Pro každý soubor použijeme \texttt{QPlainTextEdit} v kterém vytvoříme bloky spolu s jednotlivými řádky.
+Každá řádka bude navíc uchovávat strukturu \texttt{DiffEditorLineData}, který obsahuje informaci do kterého bloku patří a záznam \texttt{git\_diff\_line}.
+Jednotlivé řádky jsou \texttt{QTextBlock} a informace do nich budeme ukládat pomocí \texttt{QTextBlock::setUserData}, které nám pomohou při rozdělování změn.
+
+Formát \texttt{diff}, který Git používá obsahuje několik částí.
+Hlavička obsahuje \texttt{diff --git a/<file-a> b/<file-b>}, kde soubory \texttt{a/} a \texttt{b/} jsou různé pokud se nejedná o přejmenování nebo o kopii.
+Následují rozšíření hlavičky, které určují změny a patří mezi ně například přejmenování \texttt{rename from <file-a>} \texttt{rename to <file-b>}.
+Poté již následují hlavičky bloků a jejich obsah.
+Hlavička bloku obsahuje číslo počátečný řádky a počet řádek pro oba soubory.
+% 
+% TODO: ukazka diff + modified, removed, copy, rename, new
 
 \section{Reprezentace simulace}
 
@@ -202,14 +213,67 @@ Nejdříve rozebereme základní operace jako jsou přeuspořádávání a změn
 Ze simulace jsme schopni získat výsledek prováděného plánu, ale nemáme žádné informace předchozích výsledcích, které jsou zobrazovány.
 Při modifikaci plánu musíme ošetřit, aby nedokončené operace nebyly provedeny po přepočítání simulace.
 Pro identifikaci jednotlivých simulací budeme udržovat u plánu aktuální revizi pro kterou postačí číslo, které budeme zvětšovat při každé změně plánu a u výsledku simulace si tuto revizi zapamatujeme, abychom nepřepočítávali stejný plán.
+Jednotlivé operace budeme implementovat jako \texttt{QUndoCommand}, který obsahuje dvě důležité metody \texttt{undo}, umožnující odstranit provedené změny, a \texttt{redo}, který provádí operaci.
 
 \subsection{Přeuspořádávání akcí}
 
-Podívejme se jak se mění výsledek simulaci při přesunu jedné akce.
-
+Přesun akce je jednou ze základní operací, která má tu vlastnost, že při přesunu se mění výsledek simulace od první změněné.
+Tuto operace lze snadno naimplementovat díky spojovému seznamu pro akce.
+Pro přesun akce stačí změnit ukazatele u sousedů přesouvané akce a sousedů po přesunu akce.
+Musíme také zajistit, že datová struktura má správný počáteční ukazatel, který se mění při přesunu první nebo před první akci.
+Po přesunu musíme simulaci přepočítat a výsledek zobrazit.
+Tuto akci budeme označovat jako globální, kvůli jejímu chování.
 
 \subsection{Změna typu akce}
+
+Změna typu akce je speciální případ, kdy změnění nemusí zrušit platnost výsledku simulace.
+Výsledek simulace se změní pouze v případě, že buď původní nebo nový typ byl \texttt{drop}.
+Pro ostatní změny se mění pouze možnost upravení zprávy commitu a způsob zapsání akce zpět do souboru.
+Tuto akci budeme označovat buď globální pokud je jeden z typů \texttt{drop}, jinak bude prázdná.
+
 \subsection{Rozdělování jednotlivých akcí}
+
+Pro rozdělení změn jedné akce potřebujeme znát její změny oproti předešlé a části, které chceme použít.
+V sekci \ref{sec:diff} jsme naimplementovali zobrazování změn a tuto implementaci rozšíříme o možnost výběru řádků, které použijeme na rozdělení.
+Do struktury \texttt{DiffEditorLineData} přídáme položku, zda je daná řádka vybrána.
+Pro výběr řádků použijeme \texttt{QPlainTextEdit::extraSelections}, která vrací všechny vybrané bloky.
+Mezi bloky se můžou nacházet i řádky, které nemají \texttt{DiffEditorLineData} a tyto řádky musíme ignorovat.
+Z vybraných řádků se pomocí následujícího algoritmu pokusíme vytvořit rozdělené změny.
+
+Pro každý změnění soubor známe jeho vybrané řádky, abychom rozdělily akci tak nám stačí vytvořit pouze jeden nový strom, který bude obsahovat změny z vybraných řádků a zbylé změny už jsou ve vypočítaném stromu akce před rozdělením.
+Rozebereme nyní všechny možné změny jednotlivých souborů: byl vybrán celý soubor, nebylo vybráno nic ze souboru, bylo vybráno několik řádek ze souboru.
+Při vybrání celého souboru stačí všechny změny bez úpravy přidat do nového \texttt{diff} a pokud ze souboru nebylo nic vybráno,tak poté se do \texttt{diff} nic nepřidává.
+Jediný případ pro který je nutné rozebrat do hloubky je pokud jsme vybrali jen některé řádky.
+Při pocházení jednotlivých bloků si budeme pamatovat kolik řádek jsme přidali, odebraly a počet řádek před blokem.
+\begin{itemize}
+    \item Vybraná řádka je přídána, neboli začíná symbolem \texttt{+}. Řádku přidáme do bloku a počet přidaných řádek zvětšíme o 1.
+    \item Vybraná řádka je odtraněna, neboli začíná symbolem \texttt{-}. Řádku přidáme do bloku a počet odebraných řádek zvětšíme o 1.
+    \item V ostatních případech přidáváme řádku do bloku bez jejího symbolu.
+\end{itemize}
+
+Po získání všech řádek jednoho bloku vytvoříme hlavičku pro daný blok.
+Hlavička bloku je ve tvaru \texttt{@@ -<old-line-offset>,\allowbreak<old-line-count> +\allowbreak<new-line-offset>,\allowbreak<new-line-count> @@}, kde známe z bloku \texttt{<old-line-offset>} a \texttt{<old-line-count>}.
+Zbylé dva údaje dopočítáme následujícím způsobem:
+
+\begin{itemize}
+    \item \texttt{<new-line-offset>} je počet řádek před blokem spolu se starším počtem \texttt{<old-line-offset>}.
+    \item \texttt{<new-line-count>} je starý počet \texttt{<old-line-count>} spolu s počtem přidaných řádek bez odebraných.
+\end{itemize}
+
+Po vytvoření hlavičky přidáme k počtu řádek před blokem počet přidaných řádek a odečteme počet odebraných. 
+Poté co budeme mít všechny bloky připraveny stačí vytvořit hlavičku pro celý \texttt{diff}.
+Po přidání všech souborů tento \texttt{diff} aplikujeme na předešlý vypočtený strom a vytvoříme novou akci se stejným typem a tím to stromem.
+Tato akce bude vložena před rozdělovanou akci.
+
+
 \subsection{Řešení konfliktů}
 
+Řešení konfliktů bude probíhat, tak že při narazení na konflikt umožníme uživateli otevřít zvolený editor s konfliktním souborem a po jeho uzavření je obsah tohoto souboru použit jako řešení konfliktu v souboru.
+Může se stát, že řešení konfliktu bude smazání tohoto souboru, tom to případě musíme tento případ ošetřit.
+Při řešení konfliktů se může stát, že uživatel aplikace se pokusí provést nějakou operaci.
+V tom případě musíme zjistit o jakou operaci se jedná a zda její provedení by narušilo otevřené řešení konfliktu.
+Ještě předtím, než se pustíme do řešení tohoto problému se podíváme, jak tato operace mění simulaci.
+Tato akce je lokální, pokud upravuje konfliktní soubor z aktuálního výsledku simulace a globální v případě, kdy provedení této akce by změnilo nebo přesunulo aktuální konflikt, to nastává pouze v případě když voláme \texttt{QUndoCommand::undo()} modifikující řešení předešlého konflitu z jiné akce.
+Pokud při otevřeném konfliktu se uživatel pokusí provést globální operaci, poté mu je dáno na výběr buďto zahodit prováděnou operaci nebo otevřené řešení konfliktu.
+Pro lokální operace je uživateli také dána možnost zahodit prováděnou operaci nebo zahodit otevřené řešení konfliktního souboru na který prováděná operace modifikuje.
 
