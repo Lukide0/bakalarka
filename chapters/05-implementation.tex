@@ -49,9 +49,9 @@ Starší verze Gitu podporují pouze \text{core.commentChar} a ještě navíc ho
 Pokud je hodnota \texttt{auto}, tak se jedná o speciální případ, kdy je vybrán znak který není přítomen na začátku řádků zprávy commitu, ale tato hodnota bude odebrána ve verzi [3.0]\cite{https://git-scm.com/docs/git-config/2.55.0}.
 Při spuštění libovolného příkazu, který používá tyto klíče dostaneme ve verzi [2.55.0]\cite{git-source} varování o použití zastarelé hodnoty \texttt{auto}, která bude brzy odstraněna.
 Z toho to důvodu nebudeme podporovat hodnotu \texttt{auto} pro komentáře.
-Další případ je pokud je hodnota prázdný řetězec znaků, v tomto případě každý příkaz selže se zprávou o špatné hodnotě danného klíče.
+Další případ je pokud je hodnota prázdný řetězec znaků, v tomto případě každý příkaz selže se zprávou o špatné hodnotě daného klíče.
 
-Pro procesování souboru vždy načteme řádku odstraníme začáteční bílé znaky, zkontrolujeme zdali následuje sekvence znaků značících jednořádkový komentář nebo je zbytek řádky prázdný, v tom případě dannou řádku přeskočíme.
+Pro procesování souboru vždy načteme řádku odstraníme začáteční bílé znaky, zkontrolujeme zdali následuje sekvence znaků značících jednořádkový komentář nebo je zbytek řádky prázdný, v tom případě danou řádku přeskočíme.
 Ze zbytku řádky se pokusíme přečíst slovo, neboli sekvenci znaků neobsahující bílé znaky, a znaky následující budeme označovat jako argumenty.
 Toto slovo budeme porovnávat s dopředu známými slovy akcí a argumenty budou procesovány podle akce.
 Protože nepodporujeme několik akcí, tak při nalezení takové akce budeme brát řádek jako chybný.
@@ -208,72 +208,123 @@ Hlavička bloku obsahuje číslo počátečný řádky a počet řádek pro oba 
 
 \section{Reprezentace simulace}
 
-V kapitole \ref{sec:simulation} jsme navrhli simulování rebase, v následující kapitole se zaměříme na práci se simulací. 
+V kapitole \ref{sec:simulation} jsme popsali simulaci rebase a v této kapitole se zaměříme na práci s touto simulací a její úpravy.
+Nejprve se budeme věnovat základním operacím, jako jsou přeuspořádávání akcí a změna jejich typu.
+Následně se zaměříme na rozdělování změn a řešení konfliktů.
+Ze simulace můžeme získat výsledek prováděného plánu, neuchováváme však informace o výsledcích předchozích verzí plánu, které mohou být stále zobrazovány uživateli. 
+Při změně plánu proto musíme zajistit, aby nedokončené operace nad aktuálně zobrazeným výsledkem simulace nebyly provedeny nad novějším vypočítaným výsledkem simulace.
 Nejdříve rozebereme základní operace jako jsou přeuspořádávání a změna typu akce, později se zaměříme na rozdělování změn a řešení konfliktů.
-Ze simulace jsme schopni získat výsledek prováděného plánu, ale nemáme žádné informace předchozích výsledcích, které jsou zobrazovány.
-Při modifikaci plánu musíme ošetřit, aby nedokončené operace nebyly provedeny po přepočítání simulace.
-Pro identifikaci jednotlivých simulací budeme udržovat u plánu aktuální revizi pro kterou postačí číslo, které budeme zvětšovat při každé změně plánu a u výsledku simulace si tuto revizi zapamatujeme, abychom nepřepočítávali stejný plán.
-Jednotlivé operace budeme implementovat jako \texttt{QUndoCommand}, který obsahuje dvě důležité metody \texttt{undo}, umožnující odstranit provedené změny, a \texttt{redo}, který provádí operaci.
+
+Pro identifikaci jednotlivých verzí plánu budeme u plánu uchovávat jeho aktuální revizi.
+K tomu nám postačí nezáporná číselná hodnota, kterou zvýšíme při každé změně plánu.
+Výsledek simulace si při svém vytvoření zapamatuje revizi plánu, ze kterého vznikl.
+Díky tomu můžeme ověřit, zda výsledek odpovídá aktuální verzi plánu, a vyhnout se opakovanému přepočítávání nezměněného plánu.
+Při vracení změn se verze plánu nebude shodovat s žádnou verzí plánu a tím se vyhneme problému s vracením se ke starší verzi.
+
+Jednotlivé operace budeme implementovat pomocí třídy \texttt{QUndoCommand}, která poskytuje dvě metody: \texttt{undo()} pro vracení provedených změn a \texttt{redo()} pro jejich opětovné provedení.
+Podle jejich vlivu na plán a výsledek simulace rozdělíme operace do tří kategorií:
+\begin{itemize}
+    \item \textbf{Globální} -- operace měnící plán i výsledky simulace.
+    \item \textbf{Lokální} -- operace měnící pouze výsledek konkrétní akce v plánu.
+    \item \textbf{Prázdné} -- operace neměnící výsledky simulace.
+\end{itemize}
+Veškeré operace měnící plán nebo simulaci bude zajišťovat třída \texttt{RebaseController}, která bude jako jediná oprávněná s plánem přímo pracovat a vytvářet jednotlivé příkazy.
+Implementace metod \texttt{undo()} a \texttt{redo()} jednotlivých příkazů bude pouze volat odpovídající metody přídy \texttt{RebaseController}, která zajistí provedení změn.
+Kromě správy plánu a simulace bude tato třída zveřejňovat aktuální výsledek simulace pomocí signálů z Qt.
+Tímto přístupem centralizujeme správu plánu a jeho simulace, což usnadní pozdější rozšiřování o další operace.
 
 \subsection{Přeuspořádávání akcí}
 
-Přesun akce je jednou ze základní operací, která má tu vlastnost, že při přesunu se mění výsledek simulace od první změněné.
-Tuto operace lze snadno naimplementovat díky spojovému seznamu pro akce.
-Pro přesun akce stačí změnit ukazatele u sousedů přesouvané akce a sousedů po přesunu akce.
-Musíme také zajistit, že datová struktura má správný počáteční ukazatel, který se mění při přesunu první nebo před první akci.
-Po přesunu musíme simulaci přepočítat a výsledek zobrazit.
-Tuto akci budeme označovat jako globální, kvůli jejímu chování.
+Přesouvání akcí je jednou ze základních operací.
+Její specifickou vlastností je, že přesunutí akce mění výsledek simulace začínající první pozicí, kterou přesun ovlivnil.
+Tuto operaci lze jednoduše implementovat díky použití vlastního spojového seznamu pro plán.
+Při přesunu stačí upravit ukazatele na sousední prvky v původní i nové pozici přesouvané akce.
+Zároveň musíme zajistit, aby náš spojovaný seznam obsahoval správný ukazatel na první prvek seznamu.
+Ten je nutné aktualizovat při přesunu první akce nebo při vložení akce před dosavadní první prvek.
+
+Po přesunu akce přepočítáme simulaci od první pozice, kterou přesun ovlivnil, a aktualizovaný výsledek zveřejníme.
+Tuto operaci budeme považovat za globální.
 
 \subsection{Změna typu akce}
 
-Změna typu akce je speciální případ, kdy změnění nemusí zrušit platnost výsledku simulace.
+Změna typu akce je speciálním případem, při kterém nemusí dojít ke změně výsledku simulace.
+Výsledek se změní pouze tehdy, pokud je původní nebo novým typem akce \texttt{drop}.
+U ostatních změn se mění možnost upravit zprávu commitu a způsob zápisu akce zpět do souboru \texttt{todo}.
 Výsledek simulace se změní pouze v případě, že buď původní nebo nový typ byl \texttt{drop}.
-Pro ostatní změny se mění pouze možnost upravení zprávy commitu a způsob zapsání akce zpět do souboru.
-Tuto akci budeme označovat buď globální pokud je jeden z typů \texttt{drop}, jinak bude prázdná.
+
+Změnu typu akce proto budeme považovat za globální, pokud je původním nebo novým typem akce \texttt{drop}.
+V ostatních případech ji budeme považovat za prázdnou operaci, protože nevyžaduje přepočítání simulace.
 
 \subsection{Rozdělování jednotlivých akcí}
 
-Pro rozdělení změn jedné akce potřebujeme znát její změny oproti předešlé a části, které chceme použít.
-V sekci \ref{sec:diff} jsme naimplementovali zobrazování změn a tuto implementaci rozšíříme o možnost výběru řádků, které použijeme na rozdělení.
-Do struktury \texttt{DiffEditorLineData} přídáme položku, zda je daná řádka vybrána.
-Pro výběr řádků použijeme \texttt{QPlainTextEdit::extraSelections}, která vrací všechny vybrané bloky.
-Mezi bloky se můžou nacházet i řádky, které nemají \texttt{DiffEditorLineData} a tyto řádky musíme ignorovat.
-Z vybraných řádků se pomocí následujícího algoritmu pokusíme vytvořit rozdělené změny.
+Pro rozdělení změn jedné akce potřebujeme znát rozdíly oproti předchozímu stromu a určit jejich část, kterou chceme oddějit do nové akce.
+V sekci \ref{sec:diff} jsme popsali implementaci zobrazování rozdílů.
+Tuto implementaci rozšíříme o možnost výběru řádků, které budou použity při rozdělení akce.
 
-Pro každý změnění soubor známe jeho vybrané řádky, abychom rozdělily akci tak nám stačí vytvořit pouze jeden nový strom, který bude obsahovat změny z vybraných řádků a zbylé změny už jsou ve vypočítaném stromu akce před rozdělením.
-Rozebereme nyní všechny možné změny jednotlivých souborů: byl vybrán celý soubor, nebylo vybráno nic ze souboru, bylo vybráno několik řádek ze souboru.
-Při vybrání celého souboru stačí všechny změny bez úpravy přidat do nového \texttt{diff} a pokud ze souboru nebylo nic vybráno,tak poté se do \texttt{diff} nic nepřidává.
-Jediný případ pro který je nutné rozebrat do hloubky je pokud jsme vybrali jen některé řádky.
-Při pocházení jednotlivých bloků si budeme pamatovat kolik řádek jsme přidali, odebraly a počet řádek před blokem.
+Do struktury \texttt{DiffEditorLineData} přidáme položku určující, zda je daný řádek vybrán.
+Výběr řádků v editoru umožníme uložit prostřednictvím kontextového menu, které nabídne několik možností, například označení vybraných řádků nebo zrušení jejich označení.
+Pro získání vybraných bloků textu využijeme metodu \texttt{QPlainTextEdit::extraSelections()}, která vrací seznam vybraných bloků.
+Mezi těmito bloky se mohou nacházet řádky, pro které neexistuje záznam \texttt{DiffEditorLineData} a takové řádky při zpracování ignorujeme.
+U ostatních řádků aktualizujeme hodnotu nově přidané položky ve struktuře \texttt{DiffEditorLineData} podle zvolené možnosti v kontextovém menu, tedy zda má být řádek do výběru přidán, nebo z něj odebrán.
+
+Po dokončení výběru řádků se následně pokusíme sestavit rozdíl představující změny, které chceme oddělit do nové akce.
+Pro každý změněný soubor známe jeho vybrané řádky.
+K rozdělení akce nám stačí vytvořit pouze jeden nový strom, který bude obsahovat změny vybraných řádků.
+Ostatní změny již zůstavají ve vypočítaném stromu akce před jejím rozdělením.
+
+Rozdělíme tři možné případy:
 \begin{itemize}
-    \item Vybraná řádka je přídána, neboli začíná symbolem \texttt{+}. Řádku přidáme do bloku a počet přidaných řádek zvětšíme o 1.
-    \item Vybraná řádka je odtraněna, neboli začíná symbolem \texttt{-}. Řádku přidáme do bloku a počet odebraných řádek zvětšíme o 1.
-    \item V ostatních případech přidáváme řádku do bloku bez jejího symbolu.
+    \item Byly vybrány všechny řádky souboru.
+    \item Nebyl vybrán žádný řádek ze souboru.
+    \item Byla vybrána část řádek ze souboru.
 \end{itemize}
+Pokud jsou vybrány všechny změněné řádky, přidáme všechny změny souboru do nového \texttt{diff} beze změny.
+Pokud nebyl vybrán řádný řádek, do nového \texttt{diff} nepřidáváme žádnou změnu  daného souboru.
+Podrobněji se proto zaměříme pouze na případ, kdy byla vybrána část změněných řádků.
 
-Po získání všech řádek jednoho bloku vytvoříme hlavičku pro daný blok.
-Hlavička bloku je ve tvaru \texttt{@@ -<old-line-offset>,\allowbreak<old-line-count> +\allowbreak<new-line-offset>,\allowbreak<new-line-count> @@}, kde známe z bloku \texttt{<old-line-offset>} a \texttt{<old-line-count>}.
-Zbylé dva údaje dopočítáme následujícím způsobem:
-
+Při procházení jednotlivých bloků změn budeme uchovávat kumulativní rozdíl \(D\) mezi počtem přidaných a odebraných řádků v předchozích blocích.
+Pro aktuální blok budeme samostatně evidovat počet přidaných řádků \(A\) a počet odebraných řádků \(R\).
+Pro každý vybraný řádek provedeme následující kroky:
 \begin{itemize}
-    \item \texttt{<new-line-offset>} je počet řádek před blokem spolu se starším počtem \texttt{<old-line-offset>}.
-    \item \texttt{<new-line-count>} je starý počet \texttt{<old-line-count>} spolu s počtem přidaných řádek bez odebraných.
+    \item Pokud se jedná o přidaný řádek, tedy začíná znakem \texttt{+}, přidáme jej do bloku a zvýšíme počet přidaných řádků o jedna.
+    \item Pokud se jedná o odebraný řádek, tedy začíná znakem \texttt{-}, přidáme jej do bloku a zvýšíme počet odebraných řádků o jedna.
+    \item V ostatních případech se jedná o kontextový řádek, který přidáme do bloku bez jeho úvodního znaku.
 \end{itemize}
+Po zpracování všech řádků jednoho bloku vytvoříme jeho hlavičku.
+Ta má následující tvar:
+\begin{center}
+    \texttt{@@ -<old-line-offset>,\allowbreak<old-line-count> +\allowbreak<new-line-offset>,\allowbreak<new-line-count> @@}
+\end{center}
 
-Po vytvoření hlavičky přidáme k počtu řádek před blokem počet přidaných řádek a odečteme počet odebraných. 
-Poté co budeme mít všechny bloky připraveny stačí vytvořit hlavičku pro celý \texttt{diff}.
-Po přidání všech souborů tento \texttt{diff} aplikujeme na předešlý vypočtený strom a vytvoříme novou akci se stejným typem a tím to stromem.
-Tato akce bude vložena před rozdělovanou akci.
+Hodnoty \texttt{<old-line-offset>} a \texttt{<old-line-count>} převezmeme z původního bloku. Zbývající dvě hodnoty dopočítáme následujícím způsobem:
+\[
+\begin{aligned}
+\texttt{<new-line-offset>} &= \texttt{<old-line-offset>} + D \\
+\texttt{<new-line-count>} &= \texttt{<old-line-count>} + A - R.
+\end{aligned}
+\]
+Po zpracování aktuálního bloku aktualizujeme průběžný rozdíl $D \leftarrow D + A - R$.
+Výsledný \texttt{diff} po zpracování všech bloků dokončíme přidáním hlavičky pro daný soubor.
+Stejným způsobem zpracujeme všechny změněné soubory a jejich změny přidáme do výsledného \texttt{diff}.
+Ten následně aplikujeme na předchozí vypočítaný strom a vytvoříme tak nový strom.
+Pomocí něj vytvoříme dva nové commity, kde první obsahuje nově vytvořený strom s originálním rodičem a druhý obsahující původní vypočítaný strom s prvním commitem jako rodičem.
+Vložíme novou akci stejného typu s prvním commitem před rozdělenou akci a rozdělené akci změníme commit na druhý vytvořený.
 
 
 \subsection{Řešení konfliktů}
 
-Řešení konfliktů bude probíhat, tak že při narazení na konflikt umožníme uživateli otevřít zvolený editor s konfliktním souborem a po jeho uzavření je obsah tohoto souboru použit jako řešení konfliktu v souboru.
-Může se stát, že řešení konfliktu bude smazání tohoto souboru, tom to případě musíme tento případ ošetřit.
-Při řešení konfliktů se může stát, že uživatel aplikace se pokusí provést nějakou operaci.
-V tom případě musíme zjistit o jakou operaci se jedná a zda její provedení by narušilo otevřené řešení konfliktu.
-Ještě předtím, než se pustíme do řešení tohoto problému se podíváme, jak tato operace mění simulaci.
-Tato akce je lokální, pokud upravuje konfliktní soubor z aktuálního výsledku simulace a globální v případě, kdy provedení této akce by změnilo nebo přesunulo aktuální konflikt, to nastává pouze v případě když voláme \texttt{QUndoCommand::undo()} modifikující řešení předešlého konflitu z jiné akce.
-Pokud při otevřeném konfliktu se uživatel pokusí provést globální operaci, poté mu je dáno na výběr buďto zahodit prováděnou operaci nebo otevřené řešení konfliktu.
-Pro lokální operace je uživateli také dána možnost zahodit prováděnou operaci nebo zahodit otevřené řešení konfliktního souboru na který prováděná operace modifikuje.
+Při řešení konfliktů umožníme uživateli otevřít zvolený editor s konfliktním souborem.
+Po ukončení editoru použijeme obsah souboru jako výsledek řešení konfliktu.
+Může však nastat i případ, kdy uživatel soubor v rámci řešení odstraní.
 
+Zatímco má uživatel otevřené řešení konfliktu, může se pokusit provést další operace.
+V takovém případě musíme určit, o jakou operaci se jedná a zjistit, zda by její provedení nenarušilo právě probíhající řešení konfliktu.
+
+Operaci řešení konfliktu považujeme buď za globální nebo lokální podle řešeného konfliktu.
+Pokud operace upravuje konfliktní soubor v aktuálním výsledku simulace, tak poté se jedná o lokální operaci.
+Za globální operaci považujeme operaci, jejíž provedení by změnilo nebo přesunulo aktuální konflikt.
+K takovému případu dochází pouze při volání metody \texttt{QUndoCommand::undo()}, která vrací zpět změnu řešení předchozího konfliktu vzniklého v jiné akci.
+
+Pokud se uživatel při otevřeném řešení konfliktu pokusí provést globální operaci, nabídneme mu možnost buď tuto operaci zrušit, nebo zahodit právě probíhající řešení konfliktu a operaci provést.
+U lokálních operací nabídneme obdobnou volbu. 
+V tomto případě však může uživatel kromě zrušení prováděné operace zahodit pouze rozpracované řešení konfliktního souboru, kterého se daná operace dotýká.
