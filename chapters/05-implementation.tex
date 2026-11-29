@@ -155,11 +155,10 @@ Pro úspěšné vyřešení konfliktu se musí zavolat \texttt{git add <file>} a
 Při konfliktu v rebase se místo vytváření commitu volá \texttt{git rebase \-\-continue} a poté rebase pokračuje dál.
 Git také umožňuje řešení konfliktu uložit a při pozdějším nalezení stejného konfliktu se použije uložené řešení.
 Tato funkce je \texttt{git rerere}(reuse recorded resolution) a lze ji zapnout globálně pomocí \texttt{git config \-\-global rerere.enabled true}.
-Jedná se o jednu z funkcí, kterou libgit2 zatím nepodporuje a abychom jí mohli využít v naší aplikaci museli bychom kombinovat práci s knihovnou libgit2 a aplikací git, proto tuto funkcionalitu nebudeme podporovat.
-Pro vyřešení našich konfliktů stačí si zapamatovat trojici složenou z původního stromu, aplikovaného commitu a stromu s vyřešeným commitem.
+Jedná se o jednu z funkcí, kterou libgit2 zatím nepodporuje a abychom jí mohli využít v naší aplikaci museli bychom kombinovat práci s knihovnou libgit2 a aplikací git.
+Z tohoto důvodu tuto funkcionalitu nebudeme podporovat.
+Pro vyřešení našich konfliktů stačí si zapamatovat trojici složenou z původního stromu, aplikovaného commitu a stromu s vyřešeným konfliktem.
 Při narazení v simulaci na konflikt se pokusíme najít tuto uloženou trojici a konfliktní index nahradíme za strom s vyřešeným konfliktem z této trojice.
-
-% TODO: napsat proc potrebujeme stav u akci (libgit2 error), co jsme schopni zjistit o konfliktu (soubory), zmínit rerere a proč ho zatím nepodporujeme, 
 
 % TODO: proč podporujeme "edit" a pokud ho podporujeme, pak proč ne ostatní "exec" a "break". Napsat o strukture diff 
 
@@ -313,6 +312,34 @@ Vložíme novou akci stejného typu s prvním commitem před rozdělenou akci a 
 
 \subsection{Řešení konfliktů}
 
+Pro vyřešení konfliktu potřebujeme znát trojici složenou původního stromu, aplikovaného commitu a stromu s vyřešeným konfliktem.
+Z konfliktu jsme schopni získat původní strom a aplikovaný commit, zbývá vyřešit konflikt.
+Pro vyřešení konfliktu můžeme použít index, ze kterého jsme zjistili konflikt.
+Pomocí \texttt{git\_checkout\_index} můžeme aktualizovat všechny soubory v pracovním adresáři, aby se shodovaly se soubory v indexu.
+Této funkci můžeme změnit její chování pomocí struktury \texttt{git\_checkout\_options}, která je posledním argumentem funkce a předávána ukazatelem, kdy pro výchozí chování se předává nulový ukazatel.
+Tato struktura umožňuje specifikovat, zdali jsou konflikty povoleny a jakým stylem jsou zapsány (DIFF3, ZDIFF3, MERGE).
+Při změně indexu pracovního adresáře se změní i stav repozitáře.
+Tento index nemůžeme přímo použít na pracovní adresář, jinak bychom ztratili prováděnou operaci rebase.
+Pokud bychom si před změnou indexu uložili původní, poté bychom kromě řešení problému s neuloženými změnami v repozitáři museli řešit i problém náhlého ukončení aplikace.
+Těmto problémům se skoro vyhneme použítím \emph{git worktrees}, které umožňují přidat další pracovní adresáře pro repozitář.
+Pro jejich vytvoření potřebujeme každému \emph{git worktree} dát jméno a cestu k adresáři, který se má použít.
+Libgit2 umožňuje specifikovat větev, jejíž reference bude použita pro \emph{git worktree}.
+Větev nesmí se shodovat s \texttt{HEAD}, jinak vytváření \texttt{git worktree} selže.
+Tento problém vyřešíme dočasnou větví, kterou odstraníme hned po vytvoření \texttt{git worktree}.
+
+
+
+ 
+
+Řešení konfliktu je jedinou operací, která vyžaduje, aby se při jejím vykonávání nezměnil konflikt plánu.
+Operace se zkládá ze dvou částí.
+V první části je uživateli umožněno začít řešení konfliktu a v druhé části je toto řešení umožněno buď uložit nebo zahodit.
+Obě části pracují nad stejným konfliktem z plánu a tak musíme zajistit, aby se konflikt plánu v průběhu řešení nezměnil.
+Uživatel může během této operace může vykonávat i ostatní operace, které mohou měnit plán a tím pádem i konflikt.
+Abychom zabránili případné změně plánu budou všechny operace nejdříve kontrolovány, před jejich provedením.
+
+
+Všechny části pracují nad stejným plánem a při 
 Při řešení konfliktů umožníme uživateli otevřít zvolený editor s konfliktním souborem.
 Po ukončení editoru použijeme obsah souboru jako výsledek řešení konfliktu.
 Může však nastat i případ, kdy uživatel soubor v rámci řešení odstraní.
