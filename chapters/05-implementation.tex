@@ -322,36 +322,38 @@ Při změně indexu pracovního adresáře se změní i stav repozitáře.
 Tento index nemůžeme přímo použít na pracovní adresář, jinak bychom ztratili prováděnou operaci rebase.
 Pokud bychom si před změnou indexu uložili původní, poté bychom kromě řešení problému s neuloženými změnami v repozitáři museli řešit i problém náhlého ukončení aplikace.
 Těmto problémům se skoro vyhneme použítím \emph{git worktrees}, které umožňují přidat další pracovní adresáře pro repozitář.
-Pro jejich vytvoření potřebujeme každému \emph{git worktree} dát jméno a cestu k adresáři, který se má použít.
-Libgit2 umožňuje specifikovat větev, jejíž reference bude použita pro \emph{git worktree}.
-Větev nesmí se shodovat s \texttt{HEAD}, jinak vytváření \texttt{git worktree} selže.
-Tento problém vyřešíme dočasnou větví, kterou odstraníme hned po vytvoření \texttt{git worktree}.
+Pro jejich vytvoření potřebujeme každému \emph{worktree} dát jméno a cestu k adresáři, který se má použít.
+Libgit2 umožňuje vytvořit \emph{worktree} pomocí funkce \texttt{git\_worktree\_add}, která s výchozím nastavením používá \texttt{HEAD} pro stav tohoto adresáře.
+Pomocí nastavení lze specifikovat větev, jejíž reference bude použita pro \emph{worktree} místo \texttt{HEAD}.
+Reference větve se nesmí shodovat s \texttt{HEAD}, jinak funkce na vytváření \emph{worktree} selže.
 
+Použijeme dočasnou větev pro vytvoření \emph{worktree}, protože \emph{worktree} požaduje po \texttt{HEAD}, aby ukazovala na commit, což nemusí být vždy splněno.
+Vytvoříme \emph{worktree} s prefixem, který použijeme na identifikaci našich \emph{worktree}, které jsou pro nás validní po dobu řešení konfliktu.
+Pokud aplikace bude nečekaně ukončena během řešení konfliktu, pak vytvořený \emph{worktree} bude stále existovat a odstaníme jej a dočasnou větvi při znovu spuštění aplikace.
+Po vytvoření \emph{worktree} změníme \emph{index} tohoto pracovního adresáře na \emph{index} s konfliktem.
+Uživatel konflikt bude řešit v tomto \emph{worktree}, anižby nějak modifikoval obsah hlavního pracovního adresáře.
+Po vyřešení konfliktu vezmeme \emph{index} z \emph{worktree} a převedeme jej na strom, který posléze použijeme na uložení řešení konfliktu.
 
+Kromě řešení celého konfliktu můžeme také ukládat řešení jednotlivých souborů.
+Z konfliktu známe záznamy pro konfliktní soubor ke kterým známe ze stromu řešení konfliktu i výsledný záznam.
+Pro uložení řešení souboru proto použijeme čtveřici složenou z identifikátorů \emph{blob}.
+Tyto identifikátory jsme získaly ze záznamů konfliktního souboru a z výsledného stromu.
+Pro použití uložených řešení souborů rozšíříme detekci konfliktů a to následujícím způsobem.
+Po nenalezení řešení pro celý konflikt se pokusíme nahradit všechny konfliktní soubory s jejich uloženým řešením.
+To docílíme použítím \texttt{git\_index\_conflict\_remove} a \texttt{git\_index\_add}, kdy nejdříve odstraníme konfliktní soubor a poté přidáme jeho řešení.
+Pokud jsme nahradily všechny konfliktní soubory, poté výsledný \emph{index} neobsahuje konflikt a můžeme pokračovat v simulaci.
 
- 
-
-Řešení konfliktu je jedinou operací, která vyžaduje, aby se při jejím vykonávání nezměnil konflikt plánu.
-Operace se zkládá ze dvou částí.
-V první části je uživateli umožněno začít řešení konfliktu a v druhé části je toto řešení umožněno buď uložit nebo zahodit.
+Operace řešení celého konfliktu se zkládá ze dvou částí, které jsou zahájení řešení konfliktu a ukončení řešení konfliktu.
+Při ukončení řešení konfliktu je možné dosavadní řešení zahodit nebo uložit.
 Obě části pracují nad stejným konfliktem z plánu a tak musíme zajistit, aby se konflikt plánu v průběhu řešení nezměnil.
-Uživatel může během této operace může vykonávat i ostatní operace, které mohou měnit plán a tím pádem i konflikt.
-Abychom zabránili případné změně plánu budou všechny operace nejdříve kontrolovány, před jejich provedením.
+Operaci považujeme za globální.
 
-
-Všechny části pracují nad stejným plánem a při 
-Při řešení konfliktů umožníme uživateli otevřít zvolený editor s konfliktním souborem.
-Po ukončení editoru použijeme obsah souboru jako výsledek řešení konfliktu.
-Může však nastat i případ, kdy uživatel soubor v rámci řešení odstraní.
-
-Zatímco má uživatel otevřené řešení konfliktu, může se pokusit provést další operace.
-V takovém případě musíme určit, o jakou operaci se jedná a zjistit, zda by její provedení nenarušilo právě probíhající řešení konfliktu.
-
-Operaci řešení konfliktu považujeme buď za globální nebo lokální podle řešeného konfliktu.
+Operaci řešení konfliktního souboru považujeme buď za globální nebo lokální podle řešeného konfliktu.
 Pokud operace upravuje konfliktní soubor v aktuálním výsledku simulace, tak poté se jedná o lokální operaci.
 Za globální operaci považujeme operaci, jejíž provedení by změnilo nebo přesunulo aktuální konflikt.
 K takovému případu dochází pouze při volání metody \texttt{QUndoCommand::undo()}, která vrací zpět změnu řešení předchozího konfliktu vzniklého v jiné akci.
 
+Uživatel může během otevřeného řešení konfliktu vykonávat i ostatní operace, které mohou měnit plán a tím pádem i konflikt.
+V takovém případě musíme určit, o jakou operaci se jedná a zjistit, zda by její provedení nenarušilo právě probíhající řešení konfliktu.
 Pokud se uživatel při otevřeném řešení konfliktu pokusí provést globální operaci, nabídneme mu možnost buď tuto operaci zrušit, nebo zahodit právě probíhající řešení konfliktu a operaci provést.
-U lokálních operací nabídneme obdobnou volbu. 
-V tomto případě však může uživatel kromě zrušení prováděné operace zahodit pouze rozpracované řešení konfliktního souboru, kterého se daná operace dotýká.
+U lokálních operací jen uživatele upozorníme na změnu uloženého řešení, pokud je soubor, kterého se operace týká otevřený pomocí naší aplikace. 
