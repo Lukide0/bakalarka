@@ -196,13 +196,6 @@ Při průchodu získáváme následující informace:
 Pro každý soubor použijeme \texttt{QPlainTextEdit} v kterém vytvoříme bloky spolu s jednotlivými řádky.
 Každá řádka bude navíc uchovávat strukturu \texttt{DiffEditorLineData}, který obsahuje informaci do kterého bloku patří a záznam \texttt{git\_diff\_line}.
 Jednotlivé řádky jsou \texttt{QTextBlock} a informace do nich budeme ukládat pomocí \texttt{QTextBlock::setUserData}, které nám pomohou při rozdělování změn.
-
-Formát \texttt{diff}, který Git používá obsahuje několik částí.
-Hlavička obsahuje \texttt{diff --git a/<file-a> b/<file-b>}, kde soubory \texttt{a/} a \texttt{b/} jsou různé pokud se nejedná o přejmenování nebo o kopii.
-Následují rozšíření hlavičky, které určují změny a patří mezi ně například přejmenování \texttt{rename from <file-a>} \texttt{rename to <file-b>}.
-Poté již následují hlavičky bloků a jejich obsah.
-Hlavička bloku obsahuje číslo počátečný řádky a počet řádek pro oba soubory.
-% 
 % TODO: ukazka diff + modified, removed, copy, rename, new
 
 \section{Reprezentace simulace}
