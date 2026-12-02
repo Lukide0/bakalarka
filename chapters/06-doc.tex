@@ -1,1 +1,37 @@
-\chapter{Dokumentace}
+\chapter{Uživatelká dokumentace}
+
+\section{Setup}
+
+Tento program byl vytvořen pro Linuxové systémy a vyžaduje knihovnu Qt ve verzi 6.8 nebo vyšší.
+Z knihovny Qt jsou použity komponenty Widgets, Core, Xml.
+Tuto knihovnu lze získat buď pomocí správce balíčků pro danný systém nebo manuální instalací této knihovny.
+Postup na instalaci této knihovny je popsán na stránce ...
+
+Pro sestavení programu je potřeba mít nainstalovaný CMake ve verzi 3.25 nebo vyšší, kompilátor gcc nebo clang s podporou c++23 a program Git.
+Sestavit program lze buďto pomocí skriptu \texttt{build.sh} v adresáři projektu nebo pomocí následujících příkazů:
+\begin{verbatim}
+git submodule update --init --recursive
+mkdir build && cd build
+cmake -DCMAKE_BUILD_TYPE=Release ..
+cmake --build .
+\end{verbatim}
+
+Po sestavení je kromě aplikace, která se nachází v \texttt{build/git\_shuffle}, také vytvořeny skripty:
+\begin{itemize}
+    \item \texttt{build/tools/wrapper.sh} je skript, který se dá použít přímo s Gitem.
+    \item \texttt{build/tools/rebase-run.sh} je skript usnadňující spuštění interaktivního rebase na celé lokální větvi.
+\end{itemize}
+
+Aplikace má několik příkazových argumentů:
+\begin{itemize}
+    \item \texttt{--edit-todo <todo-file>} Aplikace se spustí ve speciálním režimu, kdy není umožněno otevírání repozitářů, načítání uložených stavů. 
+    Aplikace nenabízí úvodní menu a místo něho je načten validní soubor todo na cestě \texttt{<todo-file>} a aplikace před koncem zobrazí dialog s možnostmi: uložit změny, zahodit změny (končí s kódem 1), provést změny.
+    Uložení změn ukloží todo plán a přidává položku \texttt{break} na vrh, aby při provedení souboru todo se neprovedly ostatní položky.
+    \item \texttt{--no-style} Odstraňuje skoro všechny styly a externí fonty.
+    \item \texttt{--version},\texttt{-v} Zobrazí verzi aplikace
+    \item \texttt{--verbose} Umožňuje zobrazit podrobné zprávy s chybových hlášení a upozornění, které jsou zobrazovány normálně v terminálu. 
+    \item \texttt{--help}, \texttt{-h}  Zobrazí nápovědu pro tyto argumenty.
+    \item \texttt{--help-all} Zobrazí nápovědu s nápovědou pro Qt.
+\end{itemize}
+
+
