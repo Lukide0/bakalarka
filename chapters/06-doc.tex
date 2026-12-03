@@ -34,4 +34,81 @@ Aplikace má několik příkazových argumentů:
     \item \texttt{--help-all} Zobrazí nápovědu s nápovědou pro Qt.
 \end{itemize}
 
+\section{Přizpůsobení}
+
+Aplikace umožňuje přizpůsobit vzhled, klávesové zkratky a způsob řešení konfliktů.
+Nastavení je dostupné v horní nabídce pod položkou \texttt{Edit > Preferences}.
+Po jejím výběru se otevře okno se třemi záložkami: \emph{Colors}, \emph{Keyboard shortcuts} a \emph{Conflict}.
+
+V záložce \emph{Colors} lze upravit barvy používané v jednotlivých částech aplikace.
+Barva \emph{highlight color} se používá pro zvýraznění vybraného textu v zobrazení diffu a vybrané položky plánu. 
+Ostatní nastavení jsou rozdělena podle jejich použití:
+
+\begin{itemize}
+    \item \textbf{Zobrazení diffu:}
+        \begin{itemize}
+            \item \emph{highlight color} -- barva zvýraznění vybraného textu a vybrané položky plánu.
+            \item \emph{normal color} -- základní barva textu.
+            \item \emph{info color} -- barva hlaviček jednotlivých bloků změn.
+            \item \emph{deletion color} -- barva řádků odstraněných z původní verze souboru.
+            \item \emph{addition color} -- barva řádků přidaných do nové verze souboru.
+        \end{itemize}
+    \item \textbf{Položky plánu:}
+        \begin{itemize}
+            \item \emph{normal color} -- základní barva textu položek plánu.
+            \item \emph{conflict color} -- barva položek, u kterých nebyl konflikt dosud vyřešen.
+            \item \emph{resolved conflict color} -- barva položek s vyřešeným konfliktem.
+            \item \emph{unknown color} -- barva položek, u kterých nelze určit jejich stav, například kvůli konfliktu vzniklému v některé z předchozích položek nebo kvůli chybě při jejich vyhodnocování.
+        \end{itemize}
+\end{itemize}
+
+V záložce \emph{Keyboard shortcuts} lze upravit klávesové zkratky jednotlivých akcí.
+Každá zadaná klávesová zkratka musí být jedinečná.
+Zároveň není nutné přiřadit klávesovou zkratku ke každé akci.
+Mezi dostupné akce patří:
+
+\begin{itemize}
+    \item \texttt{actions.move\_up} -- přesune vybranou položku plánu o jednu pozici nahoru.
+    \item \texttt{actions.move\_down} -- přesune vybranou položku plánu o jednu pozici dolů.
+    \item \texttt{actions.change\_type} -- změní typ vybrané položky na následující dostupný typ.
+    \item \texttt{actions.change\_<NAME>} -- změní typ vybrané položky přímo na typ určený hodnotou \texttt{<NAME>}.
+\end{itemize}
+
+
+V záložce \emph{Conflict} lze nastavit externí editor, který se otevře po stisknutí tlačítka \texttt{open file} při řešení konfliktu.
+Pro jeho nastavení je potřeba zadat cestu ke spustitelnému programu a případné argumenty příkazového řádku.
+Při zadávání příkazu lze použít následující zástupné parametry, které aplikace při spuštění editoru nahradí odpovídajícími cestami k souborům:
+
+\begin{itemize}
+\item \texttt{<BASE>} – cesta k souboru představujícímu společného předka.
+\item \texttt{<OUR>} – cesta k souboru obsahujícímu naši verzi změn.
+\item \texttt{<THEIR>} – cesta k souboru obsahujícímu druhou verzi změn.
+\item \texttt{<RESULT>} – cesta k souboru s výsledným řešením konfliktu.
+\end{itemize}
+
+Parametr \texttt{<RESULT>} je povinný, zatímco ostatní parametry jsou nepovinné.
+Umožňuje tak nastavit editor, který pracuje pouze s výsledným souborem, i editor podporující třícestné řešení konfliktů.
+Následující příklady ukazují možné konfigurace pro různé editory:
+
+\begin{verbatim}
+Visual Studio Code:
+code --wait --merge <THEIR> <OUR> <BASE> <RESULT>
+code --wait <RESULT>
+
+Neovim:
+nvim -d <OUR> <BASE> <THEIR> <RESULT>
+nvim <RESULT>
+
+Vim:
+vimdiff <OUR> <BASE> <THEIR> <RESULT>
+vim <RESULT>
+
+KDiff3:
+kdiff3 <BASE> <OUR> <THEIR> --output <RESULT>
+kdiff3 <OUR> <THEIR> --output <RESULT>
+\end{verbatim}
+
+Kromě nastavení externího editoru lze v záložce \emph{Conflict} zvolit také styl zápisu konfliktů.
+Dostupné jsou styly \emph{Merge}, \emph{DIFF3} a \emph{ZDIFF3}, které určují podobu konfliktních značek a množství kontextových informací obsažených ve výsledném souboru.
+Zvolený styl se použije při přípravě souborů pro řešení konfliktu.
 
