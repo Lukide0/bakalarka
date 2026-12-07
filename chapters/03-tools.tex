@@ -1,58 +1,155 @@
 \chapter{Nástroje pro práci s Gitem}
 \label{chap:tools}
 
-Jak již v úvodu bylo zmíněno, tak pro Git existuje mnoho nástrojů.
-Některé jsou placené nebo mají placené funkcionality.
-Spoustu editorů podporuje práci s gitem nebo nabízí rozšíření, které umožňuje pracovat s gitem přímo v editoru.
-Velká část těchto nástrojů nabízí pouze základní operace jako je vytváření commitů, řešení konfliktů nebo jednoduchou práci s větvemi.
-Je zde také pár nástrojů, které nabízí pokročilejší operace nebo dokonce operace které Git nenabízí.
-Některé z těchto funkcionalit jsou rozbrazování rozdílů netextových souborů, sledování úkolů z jiných aplikací (Jira, Github, Gitlab, \dots).
-Tyto nástroje pracují s buď přímo nebo pomocí knihovny LibGit2, která je kompatibilní s Gitem, ale nenabízí všechny funkcionality.
-Následující nástroje jsou reprezentací co tyto nástroje poskytují.
+Pro práci s Gitem existuje řada nástrojů, které rozšiřují možnosti jeho ovládání prostřednictvím grafického nebo terminálového rozhraní.
+Jednotlivé nástroje se liší rozsahem podporovaných operací, způsobem jejich ovládání a možnostmi práce s historií repozitáře. 
+Zatímco některé se zaměřují především na běžné operace, jako je vytváření commitů, správa větví a řešení konfliktů, jiné nabízejí pokročilejší funkce pro úpravu historie.
+
+Pro účely této práce jsou důležité především možnosti práce s jednotlivými změnami, úpravy historie pomocí interaktivního rebase a způsob řešení konfliktních situací.
+Pozornost je proto věnována také tomu, zda nástroje umožňují předem posoudit důsledky změn v historii, vracet provedené operace a pracovat s rozdíly mezi jednotlivými verzemi souborů.
+
+V následujících podkapitolách jsou představeny vybrané nástroje, které reprezentují různé přístupy k práci s Gitem.
+Jejich vlastnosti jsou následně porovnány z hlediska funkcionalit relevantních pro tuto práci.
 
 \section{LazyGit}
 
-LazyGit je terminálová aplikace, která kromě normální práce s commity umožňuje pracovat s jednotlivými změnami.
-Díky této vlastnosti této aplikace umožňuje rozdělování commitů, odebírání nebo přidávání změn do commitů ale také slučování commitů.
-Interně využívá příkaz \texttt{git} a část prováděných příkazů lze nalézt v dedikovanému panelu pro příkazy.
-Operace s commity jsou implementovány pomocí \texttt{git rebase}, kdy jednotlivé operace s commitem jsou jeden vykonanný příkaz \texttt{git rebase}.
-Příkaz \texttt{git reflog} používák k ukládání historii a také k vracení a opakování prováděných operací v aplikaci.
-Vracení a opakování je implementováno pomocí záznamů v \texttt{reflog}, které mají tvar \texttt{[lazygit undo]: ...} nebo \texttt{[lazygit redo]: ...}.
-Kvůli této implementaci se při opakování operace může nastat konflikt a po delší práci s touto aplikací se \texttt{reflog} stane nepřehledným kvůli množství vytvořených záznamů.
-Aplikace také nenabízí při přeuspořádávání commitů v \texttt{rebase} možnost zjistit, zda výsledné přeuspořádání vytvoří konflikt.
-Další nevýhodou je ovládání pouze pomocí klávesnice v terminálu, což může být pro některé uživatele nevyhovující.
+LazyGit je terminálová aplikace poskytující interaktivní rozhraní pro práci s Gitem.
+Jednotlivé části repozitáře zobrazuje v samostatných panelech, mezi kterými se uživatel pohybuje pomocí klávesnice.
 
-\section{GitKraken}
+Kromě běžných operací umožňuje pracovat také s jednotlivými změnami v souborech.
+Uživatel může vybírat konkrétní řádky nebo celé bloky změn, které následně přidá do indexu.
+Tím lze připravit commit obsahující pouze vybrané části provedených úprav.
 
-GitKraken je grafická aplikace od společnosti GitKraken umožňující všechny operace Gitu v grafické podobě.
-Nabízí také přípravu interaktivního \texttt{rebase} na vybrané commity a to pouze tehdy když mezi commity neexistuje slučovací commit.
-V přípravě \texttt{rebase} jsou commity řazeny od nejnovějšího po nejstarší a lze s nimi provádět jen určené operace, které jsou přeupořádávání a operace \texttt{pick}, \texttt{reword}, \texttt{squash} a \texttt{drop}.
-Aplikace nenabízí editování již probíhajícího \texttt{rebase}.
-Tato aplikace nepoužívá program \texttt{git} z hostitelského prostředí a místo toho aplikace obsahuje vlastní program \texttt{git}.
-Společnost GitKraken také nabízí rozšíření GitLens do editoru VSCode, které obsahuje editor interaktivního \texttt{rebase} se skoro všemi akcemi a detekcí potenciální konfliktu.
-K použití rozšíření je nutné mít účet u společnosti. 
+LazyGit podporuje interaktivní rebase, během kterého lze měnit pořadí commitů a provádět operace \texttt{pick}, \texttt{reword}, \texttt{edit}, \texttt{squash}, \texttt{fixup} a \texttt{drop}.
+Díky tomu umožňuje upravovat historii bez nutnosti přímé editace instrukčního souboru pro rebase.
 
-\section{Github Desktop}
+Aplikace nabízí také vracení a opakování některých operací. Pro tento účel využívá \texttt{reflog}, ze kterého získává informace o předchozích stavech referencí.
+Tato funkcionalita má však omezení, například neumožňuje vracet operace nad pracovním adresářem ani používat vracení změn během probíhajícího rebase.
 
-Github Desktop je podobně jako GitKraken grafická aplikace, která záměrně obsahuje základní funkcionality.
-Tato aplikace zatím není dostupná pro Linux distribuce.
+Nevýhodou aplikace je její výhradně terminálové a klávesnicí ovládané rozhraní, které nemusí vyhovovat všem uživatelům.
+
+% LazyGit je terminálová aplikace, která kromě normální práce s commity umožňuje pracovat s jednotlivými změnami.
+% Díky této vlastnosti této aplikace umožňuje rozdělování commitů, odebírání nebo přidávání změn do commitů ale také slučování commitů.
+% Interně využívá příkaz \texttt{git} a část prováděných příkazů lze nalézt v dedikovanému panelu pro příkazy.
+% Operace s commity jsou implementovány pomocí \texttt{git rebase}, kdy jednotlivé operace s commitem jsou jeden vykonanný příkaz \texttt{git rebase}.
+% Příkaz \texttt{git reflog} používák k ukládání historii a také k vracení a opakování prováděných operací v aplikaci.
+% Vracení a opakování je implementováno pomocí záznamů v \texttt{reflog}, které mají tvar \texttt{[lazygit undo]: ...} nebo \texttt{[lazygit redo]: ...}.
+% Kvůli této implementaci se při opakování operace může nastat konflikt a po delší práci s touto aplikací se \texttt{reflog} stane nepřehledným kvůli množství vytvořených záznamů.
+% Aplikace také nenabízí při přeuspořádávání commitů v \texttt{rebase} možnost zjistit, zda výsledné přeuspořádání vytvoří konflikt.
+% Další nevýhodou je ovládání pouze pomocí klávesnice v terminálu, což může být pro některé uživatele nevyhovující.
+
+\section{GitKraken Desktop}
+
+GitKraken Desktop je grafická aplikace pro správu repozitářů, která poskytuje vizualizaci historie, větví a commitů.
+Umožňuje provádět běžné operace Gitu prostřednictvím grafického rozhraní.
+
+Aplikace podporuje interaktivní rebase, při kterém lze měnit pořadí commitů a vybírat operace \texttt{pick}, \texttt{reword}, \texttt{squash} a \texttt{drop}.
+Tato funkcionalita má určitá omezení. Interaktivní rebase například není dostupný pro slučovací commity a na zdrojové větvi nesmí být přítomny slučovací commity.
+Aplikace rovněž vyžaduje, aby slučované větve měly společného předka.
+
+GitKraken Desktop nabízí také funkci vracení a opakování podporovaných operací.
+Uživatel tak může například vrátit vytvoření commitu nebo některé operace související s rebase.
+
+Aplikace obsahuje také nástroje pro řešení konfliktů a jejich předcházení.
+Funkce pro předčasnou detekci konfliktů upozorňuje na překrývající se změny mezi spolupracovníky nebo cílovou větví.
+Její dostupnost je však vázána na placenou licenci a její účel se liší od simulace libovolně upraveného pořadí commitů.
+
+% GitKraken je grafická aplikace od společnosti GitKraken umožňující všechny operace Gitu v grafické podobě.
+% Nabízí také přípravu interaktivního \texttt{rebase} na vybrané commity a to pouze tehdy když mezi commity neexistuje slučovací commit.
+% V přípravě \texttt{rebase} jsou commity řazeny od nejnovějšího po nejstarší a lze s nimi provádět jen určené operace, které jsou přeupořádávání a operace \texttt{pick}, \texttt{reword}, \texttt{squash} a \texttt{drop}.
+% Aplikace nenabízí editování již probíhajícího \texttt{rebase}.
+% Tato aplikace nepoužívá program \texttt{git} z hostitelského prostředí a místo toho aplikace obsahuje vlastní program \texttt{git}.
+% Společnost GitKraken také nabízí rozšíření GitLens do editoru VSCode, které obsahuje editor interaktivního \texttt{rebase} se skoro všemi akcemi a detekcí potenciální konfliktu.
+% K použití rozšíření je nutné mít účet u společnosti. 
+
+\section{GitHub Desktop}
+
+GitHub Desktop je grafická aplikace zaměřená na jednoduchou správu repozitářů a spolupráci s platformou GitHub.
+Nabízí základní operace, jako je vytváření commitů, správa větví, synchronizace změn a zobrazování historie.
+
+Kromě těchto operací umožňuje upravovat existující historii pomocí několika funkcí.
+Podporuje například změnu pořadí commitů, jejich slučování, vrácení a vytvoření nového commitu na základě existujícího.
+Umožňuje také přesouvat commity mezi větvemi pomocí operace \texttt{cherry-pick}.
+
+Aplikace podporuje také běžný rebase aktuální větve na jinou větev.
+Na rozdíl od pokročilejších nástrojů však neposkytuje plnohodnotný editor interaktivního rebase s možností samostatně určovat operaci pro každý commit.
+Případné konflikty je nutné řešit pomocí jiného nástroje, například textového editoru nebo příkazového řádku.
+
+Výhodou aplikace je jednoduché ovládání a přehledné rozhraní.
+Její funkcionalita je však záměrně omezena na běžné operace.
+Dalším omezením je absence oficiální podpory operačního systému Linux.
 
 \section{Sourcetree}
 
-Tato aplikace zatím není dostupná pro Linux distribuce.
+Sourcetree je grafický klient od společnosti Atlassian, který umožňuje správu repozitářů Git a Mercurial.
+Poskytuje vizualizaci historie a větví a nabízí širokou škálu operací pro práci s commity.
+
+Uživatel může vybírat jednotlivé soubory, bloky změn nebo řádky, které chce zahrnout do připravovaného commitu. 
+Pro úpravu historie nabízí interaktivní rebase, pomocí kterého lze měnit pořadí commitů a provádět operace, jako je jejich sloučení nebo odstranění.
+
+Aplikace podporuje také běžnou práci s konflikty a umožňuje využívat externí nástroje pro porovnávání a slučování souborů.
+Její výhodou je kombinace relativně jednoduchého ovládání a pokročilejších funkcionalit pro práci s historií.
+
+Sourcetree je dostupný pro operační systémy Windows a macOS, nikoliv však pro Linux.
 
 \section{Tower}
 
-Velice myší orientovaná aplikace s podporou zobrazovaní diff image.
-Tato aplikace zatím není dostupná pro Linux distribuce.
+Tower je grafický Git klient zaměřený na ovládání prostřednictvím grafického rozhraní.
+Umožňuje spravovat větve, prohlížet historii a provádět operace s commity.
+
+Pro úpravu historie nabízí interaktivní rebase, ve kterém lze jednotlivé commity přeuspořádávat pomocí přetahování.
+Uživatel tak může měnit strukturu historie bez nutnosti zadávat příkazy Gitu.
+
+Významnou vlastností aplikace je podpora porovnávání obrázků.
+Kromě běžného textového diffu umožňuje zobrazovat rozdíly mezi obrazovými soubory, což je užitečné zejména při práci s repozitáři obsahujícími netextové soubory.
+
+Tower je dostupný pro operační systémy Windows a macOS.
+Nevýhodou z pohledu dostupnosti je absence podpory Linuxu.
 
 \section{TortoiseGit}
 
-Klient není samostaná aplikace ale integrace do Windows Explorer kontextového menu s podporou porovnávání obrázků.
+TortoiseGit je Git klient integrovaný do kontextového menu Průzkumníka Windows. 
+Nejedná se o samostatnou aplikaci s vlastním hlavním pracovním rozhraním, ale o sadu nástrojů dostupných přímo při práci se soubory a adresáři.
+
+Kromě běžných operací podporuje také interaktivní rebase.
+Uživatel může pro jednotlivé commity volit operace \texttt{pick}, \texttt{skip}, \texttt{edit} a \texttt{squash}.
+Podporována je také práce s jednotlivými částmi souborů při vytváření commitů.
+
+TortoiseGit obsahuje vlastní nástroj pro porovnávání a slučování textových souborů s názvem TortoiseGitMerge.
+Pro porovnávání obrázků poskytuje nástroj TortoiseGitIDiff, který umožňuje zobrazit dvě verze vedle sebe nebo je vzájemně překrýt. Díky tomu lze vizuálně identifikovat změny i u netextových souborů.
+
+Hlavním omezením aplikace je její závislost na operačním systému Windows a způsob integrace do jeho prostředí.
 
 \section{SmartGit}
 
-Klient, který kromě běžných operací zobrazuje překrytí vybraného commitu s ostatními.
+SmartGit je grafický Git klient dostupný pro operační systémy Windows, macOS a Linux.
+Nabízí pokročilé možnosti správy repozitářů, vizualizaci historie a práci s větvemi a commity.
+
+Významnou součástí aplikace je interaktivní rebase, který umožňuje upravovat historii pomocí grafického rozhraní.
+Jednotlivé commity lze přeuspořádávat přetahováním a slučovat do jiných commitů.
+Aplikace podporuje také změnu zprávy commitu, úpravu jeho obsahu a rozdělení jednoho commitu na několik menších.
+
+Při řešení konfliktu aplikace ponechá pracovní adresář ve stavu probíhajícího rebase.
+Po vyřešení konfliktu lze v operaci pokračovat, případně celý rebase zrušit.
+
+SmartGit tak poskytuje široké možnosti úpravy historie a patří mezi nástroje s nejrozsáhlejší podporou interaktivního rebase z porovnávaných aplikací.
+
+\section{GitLens}
+
+GitLens je rozšíření pro editor Visual Studio Code vyvíjené společností GitKraken.
+Rozšiřuje možnosti práce s Gitem přímo v editoru, zejména prostřednictvím vizualizace historie, větví a jednotlivých změn.
+
+Rozšíření nabízí grafický přehled historie commitů a interaktivní editor rebase.
+V něm lze měnit pořadí commitů a provádět operace \texttt{pick}, \texttt{reword}, \texttt{edit}, \texttt{squash}, \texttt{fixup} a \texttt{drop}.
+Pořadí commitů lze upravovat také pomocí přetahování.
+
+Významnou funkcionalitou je detekce potenciálních konfliktů před zahájením rebase.
+Editor zobrazuje soubory, u kterých mohou konflikty vzniknout, včetně jejich počtu a stavu.
+Uživatel tak může získat informace o možných konfliktech ještě před samotným provedením operace.
+Pokud během rebase ke konfliktu dojde, rozšíření nabízí také nástroje pro jeho řešení.
+
+GitLens se tak od ostatních porovnávaných nástrojů odlišuje zejména propojením editoru historie s předběžnou detekcí potenciálních konfliktů.
+Některé pokročilé funkce jsou dostupné pouze v placené verzi rozšíření.
 
 \section{Shrnutí}
 
