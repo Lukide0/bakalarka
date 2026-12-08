@@ -167,7 +167,7 @@ V dolním panelu jsou uvedeny informace o commitu spojeném s vybranou akcí.
 
 \section{Editování plánu}
 
-Plán lze upravovat pomocí myši nebo pomocí klávesových zkratek, které lze nastavit v sekci \ref{sec:prizpusobeni}.
+Plán lze upravovat pomocí myši nebo pomocí klávesových zkratek, které lze nastavit v sekci \ref{sec:preferences}.
 Plán se nachází v levé části aplikace a obsahuje jednotlivé akce spolu s jejich zkrácenými zprávami commitů.
 
 Jednotlivé akce mohou mít jeden z následujících stavů:
@@ -235,7 +235,7 @@ Tato varianta tedy umožňuje uchovat informace o původních commitech i řeše
 Je však nutné počítat s tím, že aplikace nevytváří Git reference pro commity a další objekty vzniklé během simulace a řešení konfliktů.
 Jejich identifikátory jsou uchovávány pouze v externím souboru, což samo o sobě nezajišťuje ochranu těchto objektů před odstraněním.
 Pokud nejsou dosažitelné prostřednictvím jiné reference ani chráněny záznamy v reflogu, může je Git při údržbě repozitáře příkazem \texttt{git gc} odstranit.
-Ve výchozím nastavení se nedosažitelné objekty odstraňují po uplynutí ochranné lhůty dvou týdnů a tato lhůta může být změněna konfigurací \texttt{gc.pruneExpire} \cite{git-gc,git-reflog}.
+Ve výchozím nastavení se nedosažitelné objekty odstraňují po uplynutí ochranné lhůty dvou týdnů a tato lhůta může být změněna konfigurací \texttt{gc.pruneExpire} \cite{git-gc}.
 Po odstranění objektů může externě uložený plán odkazovat na objekty, které již v repozitáři neexistují.
 V takovém případě může dojít ke ztrátě původních commitů i uložených řešení konfliktů. 
 Během práce s externě uloženým plánem se proto nedoporučuje spouštět příkazy, které provádějí údržbu.
@@ -256,7 +256,7 @@ Pro práci s tímto pracovním stromem jsou k dispozici tři tlačítka: \emph{S
         Pokud index stále obsahuje nevyřešené konflikty, aplikace na tuto skutečnost upozorní.
         Po úspěšném uložení řešení se pracovní strom odstraní a uživatel může pokračovat v editaci plánu.
     \item \emph{Open worktree directory} -- otevře adresář pracovního stromu.
-    \item \emph{Open in editor} -- otevře vybraný konfliktní soubor pomocí nastaveného externího editoru a předá mu nakonfigurované argumenty (viz sekce \ref{sec:prizpusobeni}).
+    \item \emph{Open in editor} -- otevře vybraný konfliktní soubor pomocí nastaveného externího editoru a předá mu nakonfigurované argumenty (viz sekce \ref{sec:preferences}).
 \end{itemize}
 
 \subsection{Řešení konfliktů}
