@@ -1,14 +1,16 @@
 \chapter{Uživatelká dokumentace}
 
-\section{Setup}
+\section{Instalace a sestavení}
 
-Tento program byl vytvořen pro Linuxové systémy a vyžaduje knihovnu Qt ve verzi 6.8 nebo vyšší.
-Z knihovny Qt jsou použity komponenty Widgets, Core, Xml.
-Tuto knihovnu lze získat buď pomocí správce balíčků pro danný systém nebo manuální instalací této knihovny.
-Postup na instalaci této knihovny je popsán na stránce ...
+Aplikace je určena pro operační systémy Linux a vyžaduje knihovnu Qt ve verzi 6.8 nebo novější.
+Využívá moduly Qt Widgets, Qt Core a Qt Xml.
+Knihovnu Qt lze nainstalovat buď prostřednictvím správce balíčků dané distribuce, nebo manuálně.
+Postup instalace je popsán v oficiální dokumentaci knihovny Qt.
 
-Pro sestavení programu je potřeba mít nainstalovaný CMake ve verzi 3.25 nebo vyšší, kompilátor gcc nebo clang s podporou c++23 a program Git.
-Sestavit program lze buďto pomocí skriptu \texttt{build.sh} v adresáři projektu nebo pomocí následujících příkazů:
+Pro sestavení aplikace je dále potřeba mít nainstalovaný CMake ve verzi 3.25 nebo novější, kompilátor GCC nebo Clang s podporou standardu C++23 a program Git.
+
+Aplikaci lze sestavit pomocí skriptu \texttt{build.sh}, který se nachází v kořenovém adresáři projektu, nebo ručně pomocí následujících příkazů:
+
 \begin{verbatim}
 git submodule update --init --recursive
 mkdir build && cd build
@@ -16,59 +18,78 @@ cmake -DCMAKE_BUILD_TYPE=Release ..
 cmake --build .
 \end{verbatim}
 
-Po sestavení je kromě aplikace, která se nachází v \texttt{build/git\_shuffle}, také vytvořeny skripty:
+Po úspěšném sestavení se kromě samotné aplikace, která se nachází v souboru \texttt{build/git\_shuffle}, vytvoří také následující skripty:
+
 \begin{itemize}
-    \item \texttt{build/tools/wrapper.sh} je skript, který se dá použít přímo s Gitem.
-    \item \texttt{build/tools/rebase-run.sh} je skript usnadňující spuštění interaktivního rebase na celé lokální větvi.
+    \item \texttt{build/tools/wrapper.sh} -- skript, který lze použít jako prostředníka při spouštění aplikace Gitem.
+    \item \texttt{build/tools/rebase-run.sh} -- skript, který usnadňuje spuštění interaktivního rebase nad celou lokální větví.
 \end{itemize}
 
-Aplikace má několik příkazových argumentů:
+Aplikace podporuje následující argumenty příkazového řádku:
+
 \begin{itemize}
-    \item \texttt{--edit-todo <todo-file>} Aplikace se spustí ve speciálním režimu, kdy není umožněno otevírání repozitářů, načítání uložených stavů. 
-    Aplikace nenabízí úvodní menu a místo něho je načten validní soubor todo na cestě \texttt{<todo-file>} a aplikace před koncem zobrazí dialog s možnostmi: uložit změny, zahodit změny (končí s kódem 1), provést změny.
-    Uložení změn ukloží todo plán a přidává položku \texttt{break} na vrh, aby při provedení souboru todo se neprovedly ostatní položky.
-    \item \texttt{--no-style} Odstraňuje skoro všechny styly a externí fonty.
-    \item \texttt{--version},\texttt{-v} Zobrazí verzi aplikace
-    \item \texttt{--verbose} Umožňuje zobrazit podrobné zprávy s chybových hlášení a upozornění, které jsou zobrazovány normálně v terminálu. 
-    \item \texttt{--help}, \texttt{-h}  Zobrazí nápovědu pro tyto argumenty.
-    \item \texttt{--help-all} Zobrazí nápovědu s nápovědou pro Qt.
+    \item \texttt{--edit-todo <todo-file>} -- spustí aplikaci ve speciálním režimu určeném pro úpravu zadaného souboru todo.
+        V tomto režimu není možné otevírat repozitáře ani načítat uložené stavy a aplikace nezobrazuje úvodní nabídku.
+        Místo ní načte a zpracuje soubor todo zadaný cestou \texttt{<todo-file>}.
+        Před ukončením zobrazí dialog s možnostmi uložení změn, jejich zahození nebo provedení.
+        Volba pro zahození změn ukončí aplikaci s návratovým kódem 1.
+        Při uložení změn aplikace aktualizuje soubor todo a vloží na jeho začátek příkaz \texttt{break}, aby se při následném provádění plánu nepokračovalo automaticky v dalších položkách.
+    \item \texttt{--no-style} -- potlačí většinu stylů aplikace a použití externích fontů.
+    \item \texttt{--version}, \texttt{-v} -- zobrazí verzi aplikace.
+    \item \texttt{--verbose} -- umožní zobrazovat podrobnější informace o chybách a upozorněních, které aplikace vypisuje do terminálu.
+    \item \texttt{--help}, \texttt{-h} -- zobrazí nápovědu k podporovaným argumentům.
+    \item \texttt{--help-all} -- zobrazí úplnou nápovědu včetně nápovědy k argumentům knihovny Qt.
 \end{itemize}
 
-
-Aplikace podporuje pouze vybrané akce ze souboru todo: pick, drop, squash, fixup, edit (chová se jako pick), reword.
-Pokud soubor todo obsahuje akci break poté je tato akce ignorována a při ukládání odstraněna. 
-Pokud soubor obsahuje ostatní akce, pak aplikace informuje o nepodporované akci a není možné tento plán editovat, při spuštěním s argumentem \texttt{--edit-todo} aplikace poté skončí s nenulovým kódem.
+Aplikace podporuje pouze vybrané akce ze souboru todo: \texttt{pick}, \texttt{drop}, \texttt{squash}, \texttt{fixup}, \texttt{edit} a \texttt{reword}.
+Akce \texttt{edit} se zpracovává stejně jako \texttt{pick}.
+Pokud soubor todo obsahuje akci \texttt{break}, aplikace ji ignoruje a při ukládání ji odstraní.
+Ostatní nepodporované akce způsobí, že aplikace uživatele upozorní na jejich výskyt a neumožní mu plán upravovat.
+Pokud je aplikace spuštěna s argumentem \texttt{--edit-todo}, ukončí se v takovém případě s nenulovým návratovým kódem.
 
 \subsection{Napojení na Git}
 
-Pro editování \emph{rebase} plánu, lze aplikaci spustit a vybrat adresář s repozitářem, který obsahuje nedokončený interaktivní \emph{rebase} nebo v aplikaci vybrat větev s commity na kterých se spustí interaktivní \emph{rebase}.
-Aby aplikace byla spuštěna Gitem musí být splněna alespoň jedna z následujících podmínek a to v tomto pořadí (od nejvyšší priority): proměnná prostředí \texttt{GIT\_SEQUENCE\_EDITOR} nebo v konfiguraci Gitu \texttt{sequence.editor} nastavena na tuto aplikaci s argumentem \texttt{--edit-todo}.
-Pro nastavení se používá:
-\begin{verbatim}
-    git config --global sequence.editor "cesta-k-programu --edit-todo"
-    GIT_SEQUENCE_EDITOR="cesta-k-programu --edit-todo"
+Aplikaci lze použít k úpravě plánu rebase třemi způsoby:
+\begin{itemize}
+    \item Otevřením adresáře repozitáře, ve kterém již probíhá nedokončený interaktivní rebase. 
+        Aplikace načte aktuální plán rebase a umožní jeho úpravu.
+    \item Výběrem větve s commity, nad kterými chce uživatel přímo z aplikace spustit interaktivní rebase.
+    \item Spuštěním aplikace prostřednictvím Gitu při provádění interaktivního rebase.
+        V tomto případě Git použije aplikaci namísto běžného textového editoru pro úpravu souboru todo.
+\end{itemize}
 
-    Alternativa:
-    git config --global sequence.editor "cesta-k-wrapper.sh"
-    GIT_SEQUENCE_EDITOR="cesta-k-wrapper.sh"
+Pro třetí způsob použití je potřeba nakonfigurovat Git tak, aby při úpravě plánu interaktivního rebase spouštěl tuto aplikaci.
+K tomu slouží proměnná prostředí \texttt{GIT\_SEQUENCE\_EDITOR} nebo konfigurační položka \texttt{sequence.editor}. 
+Přednost má proměnná prostředí \texttt{GIT\_SEQUENCE\_EDITOR}, která pokud není nastavena, tak Git použije hodnotu z konfigurace \texttt{sequence.editor}.
+
+Nastavení lze provést například následujícími příkazy:
+
+\begin{verbatim}
+git config --global sequence.editor "cesta-k-programu --edit-todo"
+GIT_SEQUENCE_EDITOR="cesta-k-programu --edit-todo"
+
+# Alternativně lze použít připravený wrapper:
+git config --global sequence.editor "cesta-k-wrapper.sh"
+GIT_SEQUENCE_EDITOR="cesta-k-wrapper.sh"
 \end{verbatim}
 
-Po přidání jedné z těchto možností se při spuštění interaktivní rebase místo textového editoru otevře tato aplikace.
+Po nastavení jedné z těchto možností Git při spuštění interaktivního rebase otevře tuto aplikaci namísto běžného textového editoru.
 
 \section{Přizpůsobení}
+\label{sec:preferences}
 
 Aplikace umožňuje přizpůsobit vzhled, klávesové zkratky a způsob řešení konfliktů.
 Nastavení je dostupné v horní nabídce pod položkou \texttt{Edit > Preferences}.
 Po jejím výběru se otevře okno se třemi záložkami: \emph{Colors}, \emph{Keyboard shortcuts} a \emph{Conflict}.
 
 V záložce \emph{Colors} lze upravit barvy používané v jednotlivých částech aplikace.
-Barva \emph{highlight color} se používá pro zvýraznění vybraného textu v zobrazení diffu a vybrané položky plánu. 
-Ostatní nastavení jsou rozdělena podle jejich použití:
+Barva \emph{highlight color} se používá ke zvýraznění vybraného textu v zobrazení diffu a aktuálně vybrané položky plánu.
+Ostatní nastavení jsou rozdělena podle oblasti použití:
 
 \begin{itemize}
     \item \textbf{Zobrazení diffu:}
         \begin{itemize}
-            \item \emph{highlight color} -- barva zvýraznění vybraného textu a vybrané položky plánu.
+            \item \emph{highlight color} -- barva zvýraznění vybraného textu.
             \item \emph{normal color} -- základní barva textu.
             \item \emph{info color} -- barva hlaviček jednotlivých bloků změn.
             \item \emph{deletion color} -- barva řádků odstraněných z původní verze souboru.
@@ -79,13 +100,13 @@ Ostatní nastavení jsou rozdělena podle jejich použití:
             \item \emph{normal color} -- základní barva textu položek plánu.
             \item \emph{conflict color} -- barva položek, u kterých nebyl konflikt dosud vyřešen.
             \item \emph{resolved conflict color} -- barva položek s vyřešeným konfliktem.
-            \item \emph{unknown color} -- barva položek, u kterých nelze určit jejich stav, například kvůli konfliktu vzniklému v některé z předchozích položek nebo kvůli chybě při jejich vyhodnocování.
+            \item \emph{unknown color} -- barva položek, u kterých nelze určit jejich stav, například kvůli konfliktu vzniklému při zpracování některé z předchozích položek nebo kvůli chybě při jejich vyhodnocování.
         \end{itemize}
 \end{itemize}
 
 V záložce \emph{Keyboard shortcuts} lze upravit klávesové zkratky jednotlivých akcí.
-Každá zadaná klávesová zkratka musí být jedinečná.
-Zároveň není nutné přiřadit klávesovou zkratku ke každé akci.
+Každá přiřazená klávesová zkratka musí být jedinečná.
+Není však nutné přiřadit klávesovou zkratku ke každé dostupné akci.
 Mezi dostupné akce patří:
 
 \begin{itemize}
@@ -95,20 +116,19 @@ Mezi dostupné akce patří:
     \item \texttt{actions.change\_<NAME>} -- změní typ vybrané položky přímo na typ určený hodnotou \texttt{<NAME>}.
 \end{itemize}
 
-
-V záložce \emph{Conflict} lze nastavit externí editor, který se otevře po stisknutí tlačítka \texttt{open file} při řešení konfliktu.
+V záložce \emph{Conflict} lze nastavit externí editor, který se otevře po stisknutí tlačítka \emph{Open in editor} při řešení konfliktu.
 Pro jeho nastavení je potřeba zadat cestu ke spustitelnému programu a případné argumenty příkazového řádku.
 Při zadávání příkazu lze použít následující zástupné parametry, které aplikace při spuštění editoru nahradí odpovídajícími cestami k souborům:
 
 \begin{itemize}
-\item \texttt{<BASE>} – cesta k souboru představujícímu společného předka.
-\item \texttt{<OUR>} – cesta k souboru obsahujícímu naši verzi změn.
-\item \texttt{<THEIR>} – cesta k souboru obsahujícímu druhou verzi změn.
-\item \texttt{<RESULT>} – cesta k souboru s výsledným řešením konfliktu.
+    \item \texttt{<BASE>} -- cesta k souboru představujícímu společného předka.
+    \item \texttt{<OUR>} -- cesta k souboru obsahujícímu naši verzi změn.
+    \item \texttt{<THEIR>} -- cesta k souboru obsahujícímu druhou verzi změn.
+    \item \texttt{<RESULT>} -- cesta k souboru s výsledným řešením konfliktu.
 \end{itemize}
 
 Parametr \texttt{<RESULT>} je povinný, zatímco ostatní parametry jsou nepovinné.
-Umožňuje tak nastavit editor, který pracuje pouze s výsledným souborem, i editor podporující třícestné řešení konfliktů.
+Díky tomu lze nastavit editor, který pracuje pouze s výsledným souborem, i editor podporující třícestné řešení konfliktů.
 Následující příklady ukazují možné konfigurace pro různé editory:
 
 \begin{verbatim}
@@ -131,68 +151,116 @@ kdiff3 <OUR> <THEIR> --output <RESULT>
 
 Kromě nastavení externího editoru lze v záložce \emph{Conflict} zvolit také styl zápisu konfliktů.
 Dostupné jsou styly \emph{Merge}, \emph{DIFF3} a \emph{ZDIFF3}, které určují podobu konfliktních značek a množství kontextových informací obsažených ve výsledném souboru.
-Zvolený styl se použije při přípravě souborů pro řešení konfliktu.
+Zvolený styl se použije při přípravě souborů pro řešení konfliktů.
 
 \section{Rozložení aplikace}
 
-Aplikace je rozdělena na 3 části, v levé části je zobrazen plán k editování a výsledná (jak bude vypadat, haše se nemusí shodovat) a originální historie.
-Pravá část je rozdělena na horní a dolní část.
-V horní části jsou po většinu času zobrazeny změny pro danou akci a v případě konfliktu jsou zde zobrazeny všechny konfliktní soubory.
-V dolní části je zobrazen commit spojený s akcí a jeho informace.
+Uživatelské rozhraní aplikace je rozděleno do tří hlavních částí.
+V levé části aplikace je kromě plánu zobrazen také náhled původní a výsledné historie.
+Výsledná historie znázorňuje předpokládaný stav historie repozitáře po provedení upraveného plánu a slouží pouze k informativnímu nahlédnutí.
+Identifikátory commitů v tomto zobrazení se nemusí shodovat s identifikátory commitů, které vzniknou při skutečném provedení rebase.
+
+Pravá část je rozdělena na horní a dolní panel.
+V horním panelu jsou standardně zobrazeny změny odpovídající vybrané akci.
+Pokud při jejím vyhodnocení vznikne konflikt, zobrazí se zde i seznam konfliktních souborů.
+V dolním panelu jsou uvedeny informace o commitu spojeném s vybranou akcí.
 
 \section{Editování plánu}
 
-% TODO: nahradit na za link na sekci přizpůsobení.
-Editovat plán lze pomocí myši nebo pomocí klávesových zkratek, které lze nastavit v přizpůsobení.
-Plán se nachází v levé části aplikace, kde jsou zobrazeny všechny akce spolu s jejich zkrácenou zprávou.
-Jednotlivé akce mohou mít několik stavů: normální, konfliktní, vyřešený konflikt, neznámý.
+Plán lze upravovat pomocí myši nebo pomocí klávesových zkratek, které lze nastavit v sekci \ref{sec:prizpusobeni}.
+Plán se nachází v levé části aplikace a obsahuje jednotlivé akce spolu s jejich zkrácenými zprávami commitů.
 
-Normální - akce nezpůsobuje konflikt
-Konfliktní - po provedení akce vznikne konflikt, který nebyl vyřešen a nebylo možné automaticky tento konflikt vyřešit pomocí již uložených řešení.
-Vyřešený konflikt - po provedení akce vznikne konflikt, pro který existuje manuální nebo automatické řešení
-Neznámý - před touto akci je nachází konflikt a není možné tuto akci provést nebo se během provádění akce nastala chyba.
+Jednotlivé akce mohou mít jeden z následujících stavů:
 
-V připadě kdy je otevřené řešení konfliktu, pak jsou povoleny jen některé operace a v případě použití nepovolené operace je uživatel dotázán, zdali chce otevřené řešení konfliktu zahodit a nepovolenou operaci provést.
-Jedná se například o přesun akce.
+\begin{itemize}
+    \item \textbf{Normální} -- provedení akce nezpůsobuje konflikt.
+    \item \textbf{Konfliktní} -- při provedení akce vznikne konflikt, pro který není dostupné automatické ani dříve uložené řešení.
+    \item \textbf{Vyřešený konflikt} -- při provedení akce vznikne konflikt, pro který je dostupné manuální nebo automatické řešení.
+    \item \textbf{Neznámý} -- před touto akcí se nachází nevyřešený konflikt, a proto nelze její výsledek vyhodnotit, nebo během vyhodnocování akce došlo k chybě.
+\end{itemize}
+
+Pokud je otevřeno řešení konfliktu, jsou povoleny pouze některé operace.
+Při pokusu o provedení nepovolené operace se aplikace uživatele dotáže, zda chce otevřené řešení konfliktu zahodit a požadovanou operaci provést.
+Mezi takové operace patří například přesun akce.
 
 \subsection{Přesun}
 
-Akce lze přesouvat bez ohledu na jejich stav.
-Po přesunu akce může vzniknou konflikt.
-
+Jednotlivé akce lze přesouvat bez ohledu na jejich aktuální stav.
+Změna pořadí akcí může ovlivnit průběh rebase, a proto po přesunutí akce může vzniknout konflikt.
 
 \subsection{Změna typu akce}
 
-Akci lze změnit typ na jeden z podporovaných.
+Typ vybrané akce lze změnit na jeden z typů podporovaných aplikací.
+Změna typu akce na nebo z \texttt{drop} může způsobit konflikt.
 
 \subsection{Rozdělení akce}
 
-Akce lze rozdělit, pokud není tytu drop a její stav není neznámý nebo konfliktní.
-Pro rozdělení akce vyberte řádky, které chcete přidat do rozdělení.
-Pro vybrání řádků vyberte řádky pomocí myši a pravým tlačítkem otevřte menu v kterém se nachází několik možností, jak s výběrem pracovat.
-Pokud chcete vybrat pouze jeden řádek nemusíte řádek vybírat, stačí otevřít menu a stisknout \emph{Select line}.
+Akci lze rozdělit, pokud její typ není \texttt{drop} a její stav není neznámý ani konfliktní.
+Pro rozdělení je potřeba vybrat řádky změn, které mají být přesunuty do nové akce.
 
-Menu obsahuje tyto položky:
+Řádky lze vybrat pomocí myši.
+Po kliknutí pravým tlačítkem se otevře kontextové menu, které nabízí několik možností práce s výběrem.
+Pokud má být vybrán pouze jeden řádek, není nutné jej předem označovat.
+Stačí otevřít kontextové menu a zvolit položku \emph{Select line}.
 
-\emph{Select line} přidá řádek pod kurzorem do výběru
-\emph{Select lines} přidá vybrané řádky do výběru
-\emph{Select hunk} přidá celý blok do výběru
-\emph{Select file} přidá celý soubor do výběru
+Menu obsahuje následující položky:
 
-\emph{Deselect line}, ..., místo přidání odebírají řádky z výběru.
+\begin{itemize}
+    \item \emph{Select line} -- přidá do výběru řádek, nad kterým se nachází kurzor.
+    \item \emph{Select lines} -- přidá do výběru aktuálně označené řádky.
+    \item \emph{Select hunk} -- přidá do výběru celý blok změn.
+    \item \emph{Select file} -- přidá do výběru všechny změny v daném souboru.
+\end{itemize}
 
-Přidáním nebo odebrání stejného řádku do výběru nemění jeho stav.
-Další položkou v menu je \emph{Split commit}, který pomocí vybraných řádek vytvoří novou akci se stejným typem před rozdělovanou obsahující vybrané řádky.
-Během rozdělení může nastat chyba, která je uživateli zobrazena.
+Obdobně fungují položky začínající názvem \emph{Deselect}.
+Ty naopak příslušné řádky nebo bloky z výběru odeberou.
+Opakované přidání již vybraného řádku nebo odebrání řádku, který ve výběru není, stav výběru nemění.
+
+Další položkou kontextového menu je \emph{Split commit}.
+Ta vytvoří před původní akcí novou akci stejného typu, která obsahuje vybrané řádky změn.
+Zbývající změny zůstávají v původní akci.
+Během rozdělování může dojít k chybě, na kterou je uživatel upozorněn.
 
 \section{Ukládání a provádění plánu}
 
-Plán lze uložit buďto přímo do todo souboru zpět nebo do externího souboru.
-Rozdíl mezi nimi je tento: pokud během editování plánu nastane konflikt a který je manuálně vyřešen poté do todo souboru je zapsán commit s vyřešeným konfliktem a původní commit je "ztracen".
-Ukládání do externího souboru ukládá původní commit a všechny řešení konfliktů, které nejsou uloženy při ukládání do todo souboru.
+Upravený plán lze uložit buď přímo zpět do původního souboru \texttt{todo}, nebo do externího souboru.
+Tyto možnosti se liší způsobem ukládání vyřešených konfliktů.
 
+Pokud během editace plánu vznikne konflikt, který je následně manuálně vyřešen, při uložení přímo do souboru \texttt{todo} se původní commit nahradí commitem reprezentujícím stav po vyřešení konfliktu.
+Původní commit tak již není v uloženém plánu zachován.
+
+Při uložení do externího souboru se naopak zachová původní commit i všechna řešení konfliktů.
+Tato varianta tedy umožňuje uchovat informace o původních commitech i řešeních konfliktů, která nejsou součástí samotného souboru \texttt{todo}.
+
+Je však nutné počítat s tím, že aplikace nevytváří Git reference pro commity a další objekty vzniklé během simulace a řešení konfliktů.
+Jejich identifikátory jsou uchovávány pouze v externím souboru, což samo o sobě nezajišťuje ochranu těchto objektů před odstraněním.
+Pokud nejsou dosažitelné prostřednictvím jiné reference ani chráněny záznamy v reflogu, může je Git při údržbě repozitáře příkazem \texttt{git gc} odstranit.
+Ve výchozím nastavení se nedosažitelné objekty odstraňují po uplynutí ochranné lhůty dvou týdnů a tato lhůta může být změněna konfigurací \texttt{gc.pruneExpire} \cite{git-gc,git-reflog}.
+Po odstranění objektů může externě uložený plán odkazovat na objekty, které již v repozitáři neexistují.
+V takovém případě může dojít ke ztrátě původních commitů i uložených řešení konfliktů. 
+Během práce s externě uloženým plánem se proto nedoporučuje spouštět příkazy, které provádějí údržbu.
 
 \section{Konflikty}
 
+Konflikty mohou vzniknout například při přesouvání akcí, změně jejich typu nebo v důsledku řešení některého z předchozích konfliktů.
+Každý konfliktní soubor je zobrazen ve stromové struktuře. ve které lze zahájit řešení konfliktu.
+Konflikt lze možné začít řešit pomocí tlačítka \emph{Start}.
+
+Pro řešení konfliktu aplikace vytvoří nový \emph{git worktree}, který slouží výhradně k tomuto účelu.
+Tento pracovní strom je odstraněn po dokončení řešení nebo po jeho zahození.
+
+Pro práci s tímto pracovním stromem jsou k dispozici tři tlačítka: \emph{Save}, \emph{Open worktree directory} a \emph{Open in editor}.
+
+\begin{itemize}
+    \item \emph{Save} -- uloží index pracovního stromu jako řešení konfliktu.
+        Pokud index stále obsahuje nevyřešené konflikty, aplikace na tuto skutečnost upozorní.
+        Po úspěšném uložení řešení se pracovní strom odstraní a uživatel může pokračovat v editaci plánu.
+    \item \emph{Open worktree directory} -- otevře adresář pracovního stromu.
+    \item \emph{Open in editor} -- otevře vybraný konfliktní soubor pomocí nastaveného externího editoru a předá mu nakonfigurované argumenty (viz sekce \ref{sec:prizpusobeni}).
+\end{itemize}
+
 \subsection{Řešení konfliktů}
 
+Během řešení konfliktu není možné v aplikaci provádět další operace, které by měnily konfliktní soubory.
+Pro označení vyřešeného souboru v indexu pracovního stromu použijte příkaz \texttt{git add}.
+Pokud má být výsledkem odstranění souboru, použijte příkaz \texttt{git rm}.
