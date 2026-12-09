@@ -1,51 +1,112 @@
 \chapter{Git}
 
-Systém Git je v současnosti nejrozšířenějším verzovacím systémem, se kterým se setkáváme při vývoji softwaru.
-Na rozdíl od jiných verzovacích systémů Git ukládá stav celého souborového systému, nikoli pouze změny jednotlivých souborů.
-Soubory sledované Gitem se mohou nacházet ve třech různých stavech: modified, staged nebo committed.
+Git je distribuovaný systém správy verzí, který patří mezi nejpoužívanější nástroje při vývoji softwaru.
+Jeho rozšíření dokládá například průzkum Stack Overflow Developer Survey z roku 2022, ve kterém uvedlo používání Gitu 93,87~\% respondentů.
+V rámci tohoto průzkumu se tak jednalo o nejpoužívanější verzovací systém \cite{stackoverflow-vcs-2022}.
 
-Git používá adresář \texttt{.git}, který slouží jako databáze typu klíč-hodnota.
-Klíčem je zpravidla hash (nejčastěji SHA-1), přičemž první dva znaky určují název adresáře a zbývající znaky název souboru.
-Každý objekt v Gitu je identifikován pomocí hashe (SHA-1 nebo SHA-256) a je ukládán do adresáře \texttt{.git/objects}.
-Jedním z typů objektů je blob, který obsahuje pouze velikost a obsah souboru.
-Dalším typem objektu je strom (tree), který se podobá adresáři v souborovém systému.
-Obsahuje hashe odkazující na jednotlivé soubory (blob) a podstromy.
-Dalším typem jsou commity, což jsou objekty obsahující hash stromu, odkaz na předchozí commit a další informace, jako je zpráva, datum nebo autor.
-Na rozdíl od stromů umožňují commity vytvářet historii díky odkazu na předchůdce.
-Pokud objekt není využít, tedy žádný objekt jej obsahuje nebo nemá žádnou referenci, označuje se jako \emph{dangling object}.
-Takové objekty nejsou dosažitelné z žádné reference a mohou být z databáze postupně odstraněny.
+Na rozdíl od systémů, které zaznamenávají především jednotlivé změny souborů, Git reprezentuje historii projektu jako posloupnost snímků (\emph{snapshots}) celého souborového stromu.
+Při vytvoření commitu zaznamenává stav sledovaných souborů.
+Pokud se obsah některého souboru nezměnil, Git může znovu použít již existující objekt místo ukládání jeho nové kopie.
+Samotné rozdíly mezi jednotlivými verzemi se následně vypočítávají porovnáním odpovídajících stromů \cite{progit-what-is-git,git-data-model}.
 
-Jednou z nejdůležitějších součástí Gitu jsou reference, pomocí nichž Git určuje aktuální stav pracovního adresáře.
-Reference se nacházejí ve složce \texttt{.git/refs} a obvykle se jedná o textové soubory obsahující hash objektu. 
-Díky nim lze jednotlivé commity pojmenovat a nemusíme tedy pracovat s hashem commitu.
-Typickým příkladem referencí jsou větve, které jsou reprezentovány textovými soubory ve složce \texttt{.git/refs/heads}.
-Větev je tedy pouze pojmenovaná reference na commit.
-Informace o aktuální větvi je uložena v souboru \texttt{.git/HEAD}, který obsahuje její název.
-Dalším typem referencí jsou tagy.
-Dalším typem referencí jsou štítky (tag), které se podobají commitům, ale místo stromu odkazují na konkrétní commit.
-Štítky jsou neměnné a slouží k pojmenování významných commitů. 
-Typickým použitím je verzování softwaru, kdy jednotlivé verze jsou označeny štítky.
+V rámci běžného pracovního postupu se změny souborů nacházejí ve třech hlavních stavech: \emph{modified}, \emph{staged} a \emph{committed}.
+Stav \emph{modified} označuje soubor, jehož obsah byl změněn, ale změny ještě nebyly připraveny k zahrnutí do commitu.
+Stav \emph{staged} znamená, že byly změny vybrány k zahrnutí do následujícího commitu.
+Stav \emph{committed} označuje změny, které již byly uloženy do databáze repozitáře \cite{progit-what-is-git}.
 
-Při práci s Gitem se setkáme s pojmy \emph{working tree}, \emph{index} a \texttt{HEAD}.
+\section{Objektový model Gitu}
+
+Git využívá adresář \texttt{.git}, ve kterém jsou uložena metadata repozitáře a databáze objektů.
+V běžném repozitáři se objektová databáze nachází v adresáři \texttt{.git/objects}.
+Git objekty jsou neměnné a jejich identifikátor je vypočítán pomocí kryptografické hašovací funkce z typu a obsahu objektu.
+Standardně se používá algoritmus SHA-1, který vytváří identifikátory složené ze 40 hexadecimálních znaků.
+Git podporuje také formát založený na algoritmu SHA-256, jehož identifikátory mají využívají 64 hexadecimálních znaků \cite{git-data-model,git-hash-function-transition}.
+
+Nově vytvořené objekty se mohou ukládat jako samostatné komprimované soubory označované jako \emph{loose objects}.
+V takovém případě první dva znaky identifikátoru určují název podadresáře a zbývající znaky tvoří název souboru.
+Při větším množství objektů může Git využít také komprimované balíky (\emph{pack files}), které obsahují více objektů a jsou tím efektivnější na ukládání.
+Tyto soubory se standardně nacházejí v adresáři \texttt{.git/objects/pack} \cite{git-repository-layout,git-pack-objects}.
+
+Git rozlišuje čtyři základní typy objektů: \emph{blob}, \emph{tree}, \emph{commit} a \emph{tag} \cite{git-data-model}.
+
+Objekt typu \emph{blob} obsahuje obsah souboru.
+Neuchovává informace o jeho názvu ani cestě v adresářové struktuře.
+Tyto informace jsou uloženy v objektech typu \emph{tree}.
+
+Objekt typu \emph{tree} představuje adresář v souborovém systému.
+Obsahuje záznamy o jednotlivých položkách, přičemž každý záznam obsahuje název položky, její typ, oprávnění a identifikátor odpovídajícího objektu.
+Může se jednat o objekt typu \emph{blob}, který reprezentuje soubor, nebo o další objekt typu \emph{tree}, který reprezentuje podadresář.
+Stromové objekty tak společně vytvářejí strukturu celého repozitáře \cite{git-data-model}.
+
+Objekt typu \emph{commit} reprezentuje konkrétní stav repozitáře.
+Obsahuje identifikátor kořenového stromu, identifikátory rodičovských commitů, informace o autorovi a osobě, která commit vytvořila, časové údaje a zprávu commitu.
+Běžný commit má jednoho rodiče, zatímco první commit v historii nemá žádného.
+Merge commit může mít více rodičů.
+Díky odkazům na rodičovské commity lze jednotlivé commity propojit do historie repozitáře \cite{git-data-model}.
+
+Git ukládá také objekty typu \emph{tag}.
+Ty se používají především pro vytváření anotovaných štítků, které obsahují identifikátor odkazovaného objektu, jeho typ, informace o autorovi tagu, časové údaje a zprávu.
+Na rozdíl od objektu typu \emph{tag} představuje jednoduchý štítek (\emph{lightweight tag}) pouze referenci přímo na označovaný objekt \cite{git-data-model}.
+
+Git objekty jsou po vytvoření neměnné.
+Pokud se změní jejich obsah, vzniká nový objekt s odlišným identifikátorem.
+Objekty, které nejsou dosažitelné z žádné reference ani reflogu, se označují jako \emph{unreachable objects}.
+Pojem \emph{dangling object} označuje objekt, který není přímo využíván jiným objektem.
+Tyto pojmy spolu souvisejí, nejsou však totožné.
+Nedosažitelné objekty mohou být při údržbě repozitáře odstraněny, například pomocí příkazu \texttt{git gc}, pokud již uplynula příslušná ochranná lhůta \cite{git-fsck,git-gc}.
+
+\section{Reference}
+
+Jednou z důležitých součástí Gitu jsou reference, pomocí nichž lze pojmenovat objekty v repozitáři a nejčastěji se jedná o commity.
+Reference jsou obvykle uloženy v adresáři \texttt{.git/refs}, případně mohou být sdruženy do souboru \texttt{.git/packed-refs}.
+Reference tedy nemusí být vždy reprezentovány samostatnými soubory \cite{git-data-model,git-repository-layout}.
+
+Typickým příkladem referencí jsou větve, které se nacházejí v prostoru názvů \texttt{refs/heads}.
+Větev představuje pojmenovanou referenci na commit, který odpovídá aktuálnímu vrcholu historie dané větve.
+Při vytvoření nového commitu se reference větve aktualizuje tak, aby ukazovala na nově vytvořený commit \cite{git-data-model}.
+
+Informace o aktuálně vybrané větvi je uložena v souboru \texttt{.git/HEAD}.
+Ten obvykle obsahuje symbolickou referenci na příslušnou větev, například \texttt{refs/heads/main}.
+Pokud však repozitář pracuje ve stavu \emph{detached HEAD}, obsahuje \texttt{HEAD} přímo identifikátor commitu, nikoli odkaz na větev \cite{git-data-model,git-repository-layout}.
+
+Dalším typem referencí jsou tagy, které slouží k pojmenování významných bodů v historii repozitáře.
+Git rozlišuje dva druhy tagů.
+\emph{Lightweight tag} je reference, která přímo odkazuje na objekt, který je obvykle commit.
+\emph{Annotated tag} odkazuje na samostatný objekt typu \emph{tag}, který kromě identifikátoru odkazovaného objektu obsahuje také informace o autorovi tagu, časové údaje a zprávu.
+Tagy se obvykle po vytvoření nemění a používají se například k označování vydaných verzí softwaru \cite{git-data-model}.
+
+\section{Working tree, index a HEAD}
+
+Při práci s Gitem se setkáme s pojmy \emph{working tree}, \emph{index} a \texttt{HEAD}. 
+Tyto části tvoří základní model práce s repozitářem \cite{git-data-model}.
+
 \begin{itemize}
     \item \emph{Working tree} (pracovní strom) odpovídá aktuálnímu stavu souborů v pracovním adresáři.
-    \item \emph{Index} (\emph{staging area}) obsahuje změny připravené k zahrnutí do dalšího commitu.
-    \item \texttt{HEAD} je reference na aktuálně vybraný commit, obvykle na poslední commit v aktuální větvi.
+        Jedná se o podobu projektu, se kterou uživatel přímo pracuje.
+    \item \emph{Index} (\emph{staging area}) obsahuje seznam souborů a jejich verzí připravených k zahrnutí do následujícího commitu. U každého souboru uchovává mimo jiné jeho cestu, oprávnění a identifikátor objektu typu \emph{blob}.
+    \item \texttt{HEAD} označuje aktuálně vybranou větev, případně přímo commit, na jehož základě uživatel pracuje.
 \end{itemize}
+
+Index představuje mezivrstvu mezi pracovním stromem a historií repozitáře.
+Na rozdíl od objektu typu \emph{tree}, který zachycuje hierarchickou strukturu adresářů a souborů, je index tvořen plochým seznamem záznamů.
+Při vytvoření commitu Git z obsahu indexu vytvoří stromovou strukturu, na kterou nový commit odkazuje \cite{git-data-model}.
+
+Jednotlivé části lze mezi sebou porovnávat pomocí příkazu \texttt{git diff}.
+Například příkaz \texttt{git diff} porovnává pracovní strom s indexem, zatímco \texttt{git diff --cached} porovnává index s posledním commitem.
+Pomocí identifikátorů commitů lze porovnávat také různé stavy historie repozitáře \cite{git-diff}.
 
 \section{Diff}
 
-Diff představuje způsob reprezentace rozdílů mezi dvěma verzemi souborů nebo celého repozitáře.
+Diff představuje způsob reprezentace rozdílů mezi dvěma verzemi souborů nebo celého repozitáře. 
 Umožňuje určit, které soubory byly změněny, přidány nebo odstraněny a jakým způsobem se změnil jejich obsah.
-V Gitu lze porovnávat různé stavy repozitáře, například pracovní adresář s indexem, index s posledním commitem nebo dva různé commity.
-Výsledkem porovnání je seznam změn, který lze dále zpracovávat nebo zobrazit v textové podobě.
+V Gitu lze porovnávat různé stavy repozitáře, například pracovní strom s indexem, index s posledním commitem nebo dva různé commity.
+Výsledkem porovnání je seznam změn, který lze dále zpracovávat nebo zobrazit v textové podobě \cite{git-diff}.
 
-Git pro textovou reprezentaci změn používá formát \emph{unified diff}.
+Git pro textovou reprezentaci změn používá formát vycházející z \emph{unified diff}, který rozšiřuje o vlastní hlavičky a metadata.
 Výstup se skládá z hlavičky souboru a jednoho nebo více bloků změn označovaných jako \emph{hunks}.
-Následující příklad ukazuje změnu souboru, ve kterém byl upraven jeden řádek a přidán nový:
+Následující příklad ukazuje změnu souboru, ve kterém byl upraven jeden řádek a přidán nový \cite{git-diff}:
 
 \begin{verbatim}
-
 diff --git a/example.txt b/example.txt
 index 1111111..2222222 100644
 --- a/example.txt
@@ -56,55 +117,206 @@ Prvni radek
 +upraveny text
 +novy radek
 Posledni radek
-
 \end{verbatim}
 
 První řádek začínající \texttt{diff --git} označuje porovnávaný soubor.
 Předpona \texttt{a/} označuje jeho původní verzi a \texttt{b/} novou verzi.
 Následující řádek začínající \texttt{index} obsahuje identifikátory objektů typu \emph{blob}, které představují obsah souboru před změnou a po ní.
 Poslední hodnota na tomto řádku označuje režim souboru.
+V případě, že se režim změnil, je starý a nový režim uvedeny samostatně \cite{git-diff}.
 
 Řádky začínající \texttt{---} a \texttt{+++} označují původní a novou verzi souboru.
 Za nimi následují jednotlivé bloky změn.
 Hlavička bloku začínající znaky \texttt{@@} určuje rozsah řádků v obou verzích souboru.
-V uvedeném příkladu \texttt{-1,3} označuje, že blok obsahuje tři řádky původní verze počínaje prvním řádkem, zatímco \texttt{+1,4} označuje čtyři řádky nové verze počínaje prvním řádkem.
+V uvedeném příkladu \texttt{-1,3} označuje, že blok obsahuje tři řádky původní verze počínaje prvním řádkem, zatímco \texttt{+1,4} označuje čtyři řádky nové verze počínaje prvním řádkem \cite{git-diff}.
 
 Samotné řádky v bloku změn jsou označeny jedním ze tří znaků.
 Mezera označuje nezměněný řádek, znak \texttt{-} označuje řádek odstraněný z původní verze a znak \texttt{+} označuje řádek přidaný do nové verze.
 Nezměněné řádky poskytují kontext, díky kterému lze jednotlivé změny lépe zasadit do původního obsahu souboru.
-Jeden soubor může obsahovat více takových bloků, pokud se změny nacházejí na různých místech.
+Jeden soubor může obsahovat více takových bloků, pokud se změny nacházejí na různých místech \cite{git-diff}.
 
 Kromě změn obsahu mohou být ve výstupu zaznamenány také změny metadat souborů.
-Git dokáže například identifikovat přejmenování nebo kopírování souborů, změnu jejich oprávnění a vytvoření či odstranění souboru.
+Git dokáže identifikovat například přejmenování nebo kopírování souborů, změnu jejich oprávnění a vytvoření či odstranění souboru.
 Tyto informace jsou uvedeny v rozšířené hlavičce před samotnými bloky změn.
-U binárních souborů nelze běžně použít textovou reprezentaci založenou na jednotlivých řádcích, proto Git jejich změny zobrazuje odlišným způsobem.
+Detekce přejmenování a kopírování se provádí na základě podobnosti obsahu souborů \cite{git-diff}.
+
+U binárních souborů se běžně nepoužívá textová reprezentace založená na jednotlivých řádcích.
+Git může místo ní zobrazit informaci o rozdílu mezi binárními soubory.
+Pomocí přepínače \texttt{--binary} lze vytvořit také binární patch, který je možné aplikovat příkazem \texttt{git apply} \cite{git-diff}.
 
 Diff lze využít nejen k zobrazení změn, ale také k jejich dalšímu zpracování.
 Slouží například ke kontrole provedených úprav, porovnávání různých verzí souborů nebo přípravě změn pro přenos mezi repozitáři.
 Výstup ve formátu patch lze následně použít k aplikování změn na jiný stav souborů.
-Díky kontextovým řádkům lze při aplikování změn určit jejich původní umístění a ověřit, zda odpovídají obsahu cílových souborů.
+Při aplikování změn Git využívá kontextové řádky k určení jejich původního umístění a ověření, zda odpovídají obsahu cílových souborů \cite{git-diff,git-apply}.
+
+\subsection{Částečné zařazování změn}
+
+Git umožňuje připravit k zahrnutí do následujícího commitu pouze část změn v pracovním adresáři.
+K tomu slouží interaktivní režim příkazu \texttt{git add -p}, který uživateli postupně zobrazuje jednotlivé bloky změn (\emph{hunks}) a umožňuje rozhodnout, zda mají být zahrnuty do indexu.
+Uživatel tak nemusí do jednoho commitu zahrnout všechny změny v souboru, ale může je rozdělit do několika samostatných commitů \cite{progit-interactive-staging}.
+
+Jednotlivé bloky změn lze také dále rozdělit na menší části nebo manuálně upravit jejich patch.
+Díky tomu lze připravit commit obsahující pouze vybrané řádky, zatímco ostatní změny zůstanou v pracovním adresáři nepřipravené k uložení. 
+Tento princip se využívá například při rozdělování rozsáhlejších commitů na menší, logicky ucelené změny.
+
+\section{Třícestné slučování}
+
+Při slučování změn dvou různých verzí repozitáře Git využívá mechanismus označovaný jako třícestné slučování (\emph{three-way merge}).
+Na rozdíl od běžného porovnávání dvou verzí souboru tento postup využívá také jejich společného předka.
+Ten představuje původní stav, ze kterého obě porovnávané verze vycházejí \cite{git-merge,git-merge-base}.
+
+Třícestné slučování pracuje se třemi vstupními stavy:
+
+\begin{itemize}
+    \item \textbf{Base (ancestor)} -- společný předek obou porovnávaných verzí.
+    \item \textbf{Ours} -- aktuální verze, do které mají být změny aplikovány.
+    \item \textbf{Theirs} -- verze obsahující změny, které mají být aplikovány.
+\end{itemize}
+
+Algoritmus nejprve porovná verzi \emph{base} s verzí \emph{ours} a následně verzi \emph{base} s verzí \emph{theirs}.
+Na základě těchto rozdílů se pokusí vytvořit výsledný stav, který zahrnuje změny obou stran.
+Pokud byly změněny různé části souboru, lze obvykle obě změny zkombinovat automaticky.
+Konflikt může vzniknout například tehdy, pokud obě strany upravily stejnou část souboru způsobem, který nelze jednoznačně sloučit \cite{git-merge}.
+
+Git při běžném slučování jedné větve standardně používá strategii \texttt{ort}, která využívá třícestné slučování.
+Kromě slučování samotného podporuje například detekci přejmenovaných souborů a řešení některých strukturálních konfliktů \cite{git-merge-strategies}.
+
+Výsledkem třícestného slučování je nový strom reprezentující sloučený stav repozitáře.
+Pokud se nepodaří některé změny automaticky sloučit, jsou příslušné soubory označeny jako konfliktní a jejich výsledný obsah musí určit uživatel.
+
+% Doporučený obrázek: Schéma třícestného slučování.
+% Zobrazit společného předka Base, dvě větve Ours a Theirs a výsledný strom.
+
+\section{Konflikty a jejich reprezentace v indexu}
+
+Pokud Git během slučování nedokáže automaticky vytvořit výsledný stav, vzniká konflikt.
+V takovém případě nejsou změny daného souboru v indexu reprezentovány běžným záznamem, ale mohou být uloženy až ve třech samostatných verzích.
+Tyto verze jsou rozlišeny pomocí tzv. stupňů (\emph{stages}) \cite{git-data-model,git-ls-files}.
+
+Jednotlivé stupně mají následující význam:
+
+\begin{itemize}
+    \item \textbf{Stage 1} -- verze souboru ze společného předka (\emph{base}).
+    \item \textbf{Stage 2} -- verze souboru z aktuálního stavu (\emph{ours}).
+    \item \textbf{Stage 3} -- verze souboru z druhé slučované strany (\emph{theirs}).
+\end{itemize}
+
+Každý záznam obsahuje informace o cestě k souboru, oprávněních, identifikátoru objektu typu \emph{blob} a stupni, do kterého záznam patří.
+Jednotlivé verze souboru tak nemusí být fyzicky uloženy přímo v pracovním adresáři, ale jsou dostupné prostřednictvím odpovídajících objektů v databázi Gitu \cite{git-index-format}.
+
+Pokud dojde k úspěšnému automatickému sloučení, je výsledná verze souboru uložena do indexu jako běžný záznam ve stupni 0.
+Při nevyřešeném konfliktu mohou být naopak přítomny záznamy ve stupních 1 až 3.
+V závislosti na typu konfliktu nemusí být dostupné všechny tři záznamy.
+Po manuálním vyřešení konfliktu se konfliktní záznamy odstraní a výsledná verze souboru se přidá do indexu jako záznam ve stupni 0 \cite{git-data-model,git-ls-files}.
+
+U textových souborů Git obvykle také připraví pracovní verzi obsahující konfliktní značky.
+Ty označují části souboru, které se nepodařilo automaticky sloučit.
+Pomocí nich lze rozpoznat změny obou stran a v některých stylech také původní společný obsah.
+Dostupné styly zápisu konfliktů zahrnují \emph{Merge}, \emph{DIFF3} a \emph{ZDIFF3}.
+V případě binárních souborů nebo některých strukturálních konfliktů však nemusí být možné konfliktní části reprezentovat tímto způsobem \cite{git-merge}.
+
+Pro zobrazení informací o konfliktních záznamech v indexu lze použít příkaz \texttt{git ls-files -u}.
+Ten vypíše jednotlivé záznamy včetně jejich stupně, cesty a identifikátoru objektu.
+Díky tomu lze zjistit, které verze souboru jsou při řešení konfliktu dostupné \cite{git-ls-files}.
+
+Řešení konfliktu spočívá ve vytvoření výsledného obsahu souboru, který odpovídá požadovanému stavu.
+Po dokončení úprav je nutné výslednou verzi přidat do indexu, například pomocí příkazu \texttt{git add}.
+Pokud má být soubor odstraněn, lze použít příkaz \texttt{git rm}.
+Tím se konfliktní záznamy nahradí běžným záznamem ve stupni 0, případně je soubor z indexu odstraněn \cite{git-merge}.
+
+% Doporučený obrázek: Reprezentace konfliktu v indexu.
+% Zobrazit záznamy stage 1, 2 a 3 a jejich nahrazení záznamem stage 0.
+
+\subsection{Označení stran při operaci rebase}
+
+Při interpretaci označení \emph{ours} a \emph{theirs} je potřeba zohlednit, že jejich význam se při operaci rebase liší od běžného slučování větví.
+Git při rebase se postupně aplikují jednotlivé commity na cílovou větev.
+Označení \emph{ours} proto představuje dosavadní výsledek rebase, který vychází z cílové větve a již aplikovaných commitů.
+Označení \emph{theirs} naopak představuje původní větev, jejíž commit se právě aplikuje.
+Z pohledu uživatele se tedy význam obou stran oproti běžnému slučování jeví jako obrácený \cite{git-rebase}.
+
+Toto rozlišení je důležité zejména při řešení konfliktů, protože určuje význam jednotlivých verzí souboru dostupných v indexu.
 
 \section{Rebase}
 
-Příkaz rebase slouží k přepisování historie commitů tak, že aplikuje vybranou posloupnost commitů na jiný výchozí commit.
-Výsledkem této operace je nová posloupnost commitů, které se liší od původních.
-Commit objekt obsahuje mimo jiné odkaz na svého předchůdce.
-Při provedení operace rebase dochází ke změně tohoto odkazu, což vede ke změně hashe, a tedy ke vzniku nového commitu.
+Příkaz rebase slouží k přepsání historie commitů tak, že znovu aplikuje vybranou posloupnost commitů na jiný výchozí commit.
+Výsledkem této operace je nová posloupnost commitů, které se od původních liší především svými rodičovskými commity, a proto mají také odlišné identifikátory \cite{git-rebase,git-data-model}.
+
+Commit objekt obsahuje mimo jiné identifikátor stromu reprezentujícího stav repozitáře, identifikátory rodičovských commitů, informace o autorovi a osobě, která commit vytvořila, a zprávu commitu.
+Identifikátor objektu je vypočítán z jeho typu a obsahu.
+Při operaci rebase se obvykle změní rodičovský commit, což vede ke změně obsahu commit objektu a následně také jeho identifikátoru \cite{git-data-model}.
+
 Příkaz rebase lze aplikovat i na vybranou část historie, což je využíváno zejména v interaktivním režimu.
-V tomto režimu je uživateli poskytnut soubor \texttt{todo}, který obsahuje seznam instrukcí určujících, jakým způsobem bude s jednotlivými commity naloženo.
-Repozitář se přitom nachází ve stavu, kdy poslední commit (\texttt{HEAD}) je daný výchozí commit.
-Soubor \texttt{todo} obsahuje na každém řádku příkaz s odpovídajícími argumenty.
-Tyto příkazy jsou po uzavření editoru postupně vykonávány.
-Ve výchozím stavu obsahuje soubor příkazy \texttt{pick}, které aplikují změny jednotlivých commitů a vytvářejí nové commity se stejnou zprávou, tedy se jedná o podobnou operaci jako \texttt{git cherry-pick}. 
-Pro úpravu zprávy commitu slouží příkaz \texttt{reword}, který otevře editor s původní zprávou a po uzavření je použita uložená zpráva.
-Příkaz \texttt{edit} nejprve aplikuje změny daného commitu, následně pozastaví průběh operace rebase a umožní provedení dodatečných úprav, například změnu obsahu commitu nebo jeho zprávy.
-Příkaz \texttt{break} nemá žádný argument a slouží k pozastavení rebase. Pro slučování commitů jsou určeny příkazy \texttt{squash} a \texttt{fixup}.
-Příkaz \texttt{squash} slučuje nejen změny, ale i zprávy commitů, zatímco \texttt{fixup} zachovává pouze zprávu cílového commitu.
-Odstranění commitu z historie lze provést pomocí příkazu \texttt{drop} nebo odstraněním příslušného řádku ze souboru \texttt{todo}.
-Mezi další podporované příkazy patří například \texttt{exec}, který umožňuje spouštění příkazů v terminálu, \texttt{label}, jenž přiřazuje commitům symbolické názvy, \texttt{reset}, který mění hodnotu reference \texttt{HEAD}, \texttt{merge}, sloužící k vytvoření merge commitu, a \texttt{update-ref}, který aktualizuje zadanou referenci.
+V tomto režimu je uživateli poskytnut soubor \texttt{todo}, který obsahuje seznam instrukcí určujících, jakým způsobem bude s jednotlivými commity zacházeno.
+Po zahájení rebase Git nastaví aktuální stav na zvolený výchozí commit a následně na něj postupně aplikuje instrukce ze souboru \texttt{todo}.
+Každý řádek souboru obsahuje příkaz a odpovídající argumenty \cite{git-rebase}.
 
-Při operaci rebase může dojít ke vzniku konfliktů, které jsou způsobeny například přeuspořádáním, odstraněním nebo úpravou commitů.
-V případě vzniku konfliktu je operace rebase pozastavena a repozitář se nachází ve stavu obsahujícím konfliktní soubory.
-Pro pokračování operace je nutné tyto konflikty ručně vyřešit.
-Při jakémkoli přerušení operace (například v důsledku konfliktu nebo použití příkazů \texttt{edit} či \texttt{break}) dochází k aktualizaci souboru \texttt{todo}, který následně obsahuje pouze příkazy, jež dosud nebyly vykonány.
+Ve výchozím stavu obsahuje soubor příkazy \texttt{pick}, které aplikují změny jednotlivých commitů a vytvářejí nové commity se stejnou zprávou.
+Způsob aplikování změn je podobný operaci \texttt{git cherry-pick}.
+Pro úpravu zprávy commitu slouží příkaz \texttt{reword}, který otevře editor s původní zprávou a po jeho uzavření použije upravenou zprávu.
+Příkaz \texttt{edit} nejprve aplikuje změny daného commitu, následně pozastaví průběh operace rebase a umožní provedení dodatečných úprav, například změnu obsahu commitu nebo jeho zprávy \cite{git-rebase}.
 
+Příkaz \texttt{break} nemá žádný argument a slouží k pozastavení rebase bez předchozí aplikace dalšího commitu.
+Pro slučování commitů jsou určeny příkazy \texttt{squash} a \texttt{fixup}.
+Příkaz \texttt{squash} slučuje změny aktuálního commitu s předchozím a umožňuje spojit také jejich zprávy.
+Příkaz \texttt{fixup} se chová obdobně, ale zprávu slučovaného commitu nezahrne do výsledné zprávy.
+Odstranění commitu z historie lze provést pomocí příkazu \texttt{drop} nebo odstraněním příslušného řádku ze souboru \texttt{todo} \cite{git-rebase}.
+
+Mezi další podporované příkazy patří například \texttt{exec}, který umožňuje spouštění příkazů v terminálu, \texttt{label}, který přiřazuje aktuálnímu stavu symbolické označení, a \texttt{reset}, který mění hodnotu \texttt{HEAD} na zadané označení.
+Příkaz \texttt{merge} umožňuje vytvoření merge commitu a používá se zejména při interaktivním rebase se zachováním struktury větví pomocí volby \texttt{--rebase-merges}. 
+Další instrukcí je \texttt{update-ref}, která označuje referenci, jež má být po dokončení rebase aktualizována na odpovídající commit v nové historii \cite{git-rebase}.
+
+\subsection{Průběh rebase při vzniku konfliktu}
+
+Při provádění rebase Git postupně aplikuje jednotlivé commity původní větve na nový výchozí commit.
+Každý commit je zpracován samostatně a výsledný stav předchozího kroku se používá jako výchozí stav pro aplikaci následujícího commitu.
+Tento postup lze přirovnat k opakovanému provádění operace \texttt{git cherry-pick} pro jednotlivé commity \cite{git-rebase}.
+
+Pokud během aplikace některého commitu vznikne konflikt, Git pozastaví provádění rebase.
+Uživatel musí nejprve vyřešit konfliktní soubory a následně označit jejich výsledné verze jako vyřešené přidáním do indexu.
+Poté lze pokračovat v operaci pomocí příkazu \texttt{git rebase --continue} \cite{git-rebase}.
+
+Kromě pokračování nabízí Git také možnost přeskočit commit, který konflikt způsobil, pomocí příkazu \texttt{git rebase --skip}.
+Pokud si uživatel přeje celou operaci zrušit, může použít příkaz \texttt{git rebase --abort}, kterým se repozitář vrátí do stavu před zahájením rebase \cite{git-rebase}.
+
+Po úspěšném vyřešení konfliktu a pokračování operace Git naváže na stav obsahující výsledné změny konfliktu a pokračuje aplikací zbývajících commitů.
+Nové commity proto mohou vycházet z obsahu, který se liší od původní historie, protože do něj byly zahrnuty také úpravy provedené během řešení konfliktů.
+
+% Doporučený obrázek: Průběh rebase.
+% Zobrazit původní historii, cílový commit, posloupnost aplikovaných
+% commitů a nově vytvořenou historii.
+
+\section{Pracovní stromy}
+
+Git umožňuje pracovat s jedním repozitářem prostřednictvím více pracovních adresářů.
+Tato funkcionalita se označuje jako \emph{worktrees}.
+Kromě hlavního pracovního stromu (\emph{main worktree}) lze vytvořit další připojené pracovní stromy (\emph{linked worktrees}), které jsou propojené se stejným repozitářem \cite{git-worktree}.
+
+Každý pracovní strom má vlastní pracovní adresář, index a referenci \texttt{HEAD}.
+Objektová databáze a většina referencí jsou naopak sdíleny mezi všemi pracovními stromy.
+Díky tomu lze v rámci jednoho repozitáře pracovat současně s několika různými verzemi projektu, aniž by bylo nutné vytvářet samostatné kopie celého repozitáře \cite{git-worktree}.
+
+Nový pracovní strom lze vytvořit pomocí příkazu \texttt{git worktree add}, kterému se předává cesta k novému adresáři a případně commit nebo větev, která má být v tomto pracovním stromu zpřístupněna.
+Po dokončení práce lze připojený pracovní strom odstranit pomocí příkazu \texttt{git worktree remove} \cite{git-worktree}.
+
+Pracovní stromy jsou užitečné například při paralelní práci na několika větvích nebo při provádění izolovaných změn, které nemají ovlivnit aktuální pracovní adresář.
+Samostatný index každého pracovního stromu umožňuje připravovat změny nezávisle na ostatních pracovních stromech.
+
+% Volitelný obrázek: Architektura pracovních stromů.
+% Zobrazit dva pracovní adresáře s oddělenými indexy a HEAD,
+% které sdílejí objektovou databázi repozitáře.
+
+\section{Opětovné použití řešení konfliktů}
+
+Git obsahuje mechanismus označovaný jako \emph{rerere} (\emph{reuse recorded resolution}), který slouží k opětovnému použití dříve zaznamenaných řešení konfliktů.
+Je užitečný zejména v situacích, kdy se při opakovaných slučovacích operacích vyskytují stejné nebo podobné konflikty \cite{git-rerere}.
+
+Mechanismus \emph{rerere} zaznamenává podobu souboru obsahujícího nevyřešený konflikt a následně také jeho manuálně vyřešenou podobu.
+Pokud se v budoucnu objeví odpovídající konflikt, Git se pokusí dříve uložené řešení znovu aplikovat.
+K tomu využívá zaznamenané konfliktní změny a odpovídající manuální řešení \cite{git-rerere}.
+
+Funkcionalitu lze aktivovat pomocí položky \texttt{rerere.enabled} v konfiguraci.
+Mechanismus \emph{rerere} může být využit také během operace rebase.
+Samotné opětovné použití řešení však standardně neznamená automatické označení souboru jako vyřešeného v indexu.
+Výsledek je nutné zkontrolovat a následně přidat do indexu.
+Automatickou aktualizaci indexu lze povolit například volbou \texttt{--rerere-autoupdate} při spuštění operace rebase \cite{git-rerere,git-rebase}.
