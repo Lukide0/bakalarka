@@ -103,10 +103,10 @@ V Gitu lze porovnávat různé stavy repozitáře, například pracovní strom s
 Výsledkem porovnání je seznam změn, který lze dále zpracovávat nebo zobrazit v textové podobě \cite{git-diff}.
 
 Git pro textovou reprezentaci změn používá formát vycházející z \emph{unified diff}, který rozšiřuje o vlastní hlavičky a metadata.
-Výstup se skládá z hlavičky souboru a jednoho nebo více bloků změn označovaných jako \emph{hunks}.
-Následující příklad ukazuje změnu souboru, ve kterém byl upraven jeden řádek a přidán nový \cite{git-diff}:
+Výstup se skládá z hlavičky souboru a jednoho nebo více bloků změn označovaných jako \emph{hunks} \cite{git-diff}.
+Následující příklad ukazuje změnu souboru, ve kterém byl upraven jeden řádek a přidán nový:
 
-\begin{verbatim}
+\begin{code}
 diff --git a/example.txt b/example.txt
 index 1111111..2222222 100644
 --- a/example.txt
@@ -117,7 +117,7 @@ Prvni radek
 +upraveny text
 +novy radek
 Posledni radek
-\end{verbatim}
+\end{code}
 
 První řádek začínající \texttt{diff --git} označuje porovnávaný soubor.
 Předpona \texttt{a/} označuje jeho původní verzi a \texttt{b/} novou verzi.
@@ -139,6 +139,19 @@ Kromě změn obsahu mohou být ve výstupu zaznamenány také změny metadat sou
 Git dokáže identifikovat například přejmenování nebo kopírování souborů, změnu jejich oprávnění a vytvoření či odstranění souboru.
 Tyto informace jsou uvedeny v rozšířené hlavičce před samotnými bloky změn.
 Detekce přejmenování a kopírování se provádí na základě podobnosti obsahu souborů \cite{git-diff}.
+Následující příklad ukazuje přejmenování souboru, ve kterém byl přidán jeden nový řádek:
+\begin{code}
+diff --git a/example_1.txt b/example_2.txt
+similarity index 65%
+rename from example_1.txt
+rename to example_2.txt
+index cd08755..a544d55 100644
+--- a/example_1.txt
++++ b/example_2.txt
+@@ -1 +1,2 @@
+ Hello world!
++Hello!
+\end{code}
 
 U binárních souborů se běžně nepoužívá textová reprezentace založená na jednotlivých řádcích.
 Git může místo ní zobrazit informaci o rozdílu mezi binárními soubory.
@@ -173,6 +186,13 @@ Třícestné slučování pracuje se třemi vstupními stavy:
     \item \textbf{Theirs} -- verze obsahující změny, které mají být aplikovány.
 \end{itemize}
 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{img/three-way-merge.pdf}
+    \caption{Třícestné sloučení větví \texttt{branch-a} a \texttt{branch-b}.}
+    \label{fig:three-way-merge}
+\end{figure}
+
 Algoritmus nejprve porovná verzi \emph{base} s verzí \emph{ours} a následně verzi \emph{base} s verzí \emph{theirs}.
 Na základě těchto rozdílů se pokusí vytvořit výsledný stav, který zahrnuje změny obou stran.
 Pokud byly změněny různé části souboru, lze obvykle obě změny zkombinovat automaticky.
@@ -183,9 +203,6 @@ Kromě slučování samotného podporuje například detekci přejmenovaných so
 
 Výsledkem třícestného slučování je nový strom reprezentující sloučený stav repozitáře.
 Pokud se nepodaří některé změny automaticky sloučit, jsou příslušné soubory označeny jako konfliktní a jejich výsledný obsah musí určit uživatel.
-
-% Doporučený obrázek: Schéma třícestného slučování.
-% Zobrazit společného předka Base, dvě větve Ours a Theirs a výsledný strom.
 
 \section{Konflikty a jejich reprezentace v indexu}
 
@@ -218,14 +235,19 @@ V případě binárních souborů nebo některých strukturálních konfliktů v
 Pro zobrazení informací o konfliktních záznamech v indexu lze použít příkaz \texttt{git ls-files -u}.
 Ten vypíše jednotlivé záznamy včetně jejich stupně, cesty a identifikátoru objektu.
 Díky tomu lze zjistit, které verze souboru jsou při řešení konfliktu dostupné \cite{git-ls-files}.
+Ukázka výpisu konfliktního indexu vzniklém při slučování větví:
+\begin{code}[fontsize=\footnotesize]
+\$ git ls-files --stage
+100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0       README.md
+100644 a544d551f1930edf3c0827d5a81dcff4e30aada3 1       example.txt
+100644 647a90ff9788c3a81e79573bc7ecf2bc8665fb34 2       example.txt
+100644 cd0875583aabe89ee197ea133980a9085d08e497 3       example.txt
+\end{code}
 
 Řešení konfliktu spočívá ve vytvoření výsledného obsahu souboru, který odpovídá požadovanému stavu.
 Po dokončení úprav je nutné výslednou verzi přidat do indexu, například pomocí příkazu \texttt{git add}.
 Pokud má být soubor odstraněn, lze použít příkaz \texttt{git rm}.
 Tím se konfliktní záznamy nahradí běžným záznamem ve stupni 0, případně je soubor z indexu odstraněn \cite{git-merge}.
-
-% Doporučený obrázek: Reprezentace konfliktu v indexu.
-% Zobrazit záznamy stage 1, 2 a 3 a jejich nahrazení záznamem stage 0.
 
 \subsection{Označení stran při operaci rebase}
 
@@ -271,6 +293,15 @@ Další instrukcí je \texttt{update-ref}, která označuje referenci, jež má 
 Při provádění rebase Git postupně aplikuje jednotlivé commity původní větve na nový výchozí commit.
 Každý commit je zpracován samostatně a výsledný stav předchozího kroku se používá jako výchozí stav pro aplikaci následujícího commitu.
 Tento postup lze přirovnat k opakovanému provádění operace \texttt{git cherry-pick} pro jednotlivé commity \cite{git-rebase}.
+Princip přehrávání commitů při operaci rebase znázorňuje obrázek \ref{fig:rebase}.
+Původní commity větve \texttt{branch-b} jsou postupně nahrazeny novými commity, které vycházejí z konce větve \texttt{branch-a}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{img/rebase.pdf}
+    \caption{Průběh přehrání commitů větve \texttt{branch-b} na větev \texttt{branch-a}.}
+    \label{fig:rebase}
+\end{figure}
 
 Pokud během aplikace některého commitu vznikne konflikt, Git pozastaví provádění rebase.
 Uživatel musí nejprve vyřešit konfliktní soubory a následně označit jejich výsledné verze jako vyřešené přidáním do indexu.
@@ -281,10 +312,6 @@ Pokud si uživatel přeje celou operaci zrušit, může použít příkaz \textt
 
 Po úspěšném vyřešení konfliktu a pokračování operace Git naváže na stav obsahující výsledné změny konfliktu a pokračuje aplikací zbývajících commitů.
 Nové commity proto mohou vycházet z obsahu, který se liší od původní historie, protože do něj byly zahrnuty také úpravy provedené během řešení konfliktů.
-
-% Doporučený obrázek: Průběh rebase.
-% Zobrazit původní historii, cílový commit, posloupnost aplikovaných
-% commitů a nově vytvořenou historii.
 
 \section{Pracovní stromy}
 
@@ -301,10 +328,6 @@ Po dokončení práce lze připojený pracovní strom odstranit pomocí příkaz
 
 Pracovní stromy jsou užitečné například při paralelní práci na několika větvích nebo při provádění izolovaných změn, které nemají ovlivnit aktuální pracovní adresář.
 Samostatný index každého pracovního stromu umožňuje připravovat změny nezávisle na ostatních pracovních stromech.
-
-% Volitelný obrázek: Architektura pracovních stromů.
-% Zobrazit dva pracovní adresáře s oddělenými indexy a HEAD,
-% které sdílejí objektovou databázi repozitáře.
 
 \section{Opětovné použití řešení konfliktů}
 
