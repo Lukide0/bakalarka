@@ -237,7 +237,7 @@ Ten vypíše jednotlivé záznamy včetně jejich stupně, cesty a identifikáto
 Díky tomu lze zjistit, které verze souboru jsou při řešení konfliktu dostupné \cite{git-ls-files}.
 Ukázka výpisu konfliktního indexu vzniklém při slučování větví:
 \begin{code}[fontsize=\footnotesize]
-\$ git ls-files --stage
+$ git ls-files --stage
 100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0       README.md
 100644 a544d551f1930edf3c0827d5a81dcff4e30aada3 1       example.txt
 100644 647a90ff9788c3a81e79573bc7ecf2bc8665fb34 2       example.txt
@@ -342,4 +342,4 @@ Funkcionalitu lze aktivovat pomocí položky \texttt{rerere.enabled} v konfigura
 Mechanismus \emph{rerere} může být využit také během operace rebase.
 Samotné opětovné použití řešení však standardně neznamená automatické označení souboru jako vyřešeného v indexu.
 Výsledek je nutné zkontrolovat a následně přidat do indexu.
-Automatickou aktualizaci indexu lze povolit například volbou \texttt{--rerere-autoupdate} při spuštění operace rebase \cite{git-rerere,git-rebase}.
+Automatickou aktualizaci indexu lze povolit například volbou \texttt{-{}-rerere-autoupdate} při spuštění operace rebase \cite{git-rerere,git-rebase}.

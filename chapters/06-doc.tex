@@ -28,24 +28,24 @@ Po úspěšném sestavení se kromě samotné aplikace, která se nachází v so
 Aplikace podporuje následující argumenty příkazového řádku:
 
 \begin{itemize}
-    \item \texttt{--edit-todo <todo-file>} -- spustí aplikaci ve speciálním režimu určeném pro úpravu zadaného souboru todo.
+    \item \texttt{-{}-edit-todo <todo-file>} -- spustí aplikaci ve speciálním režimu určeném pro úpravu zadaného souboru todo.
         V tomto režimu není možné otevírat repozitáře ani načítat uložené stavy a aplikace nezobrazuje úvodní nabídku.
         Místo ní načte a zpracuje soubor todo zadaný cestou \texttt{<todo-file>}.
         Před ukončením zobrazí dialog s možnostmi uložení změn, jejich zahození nebo provedení.
         Volba pro zahození změn ukončí aplikaci s návratovým kódem 1.
         Při uložení změn aplikace aktualizuje soubor todo a vloží na jeho začátek příkaz \texttt{break}, aby se při následném provádění plánu nepokračovalo automaticky v dalších položkách.
-    \item \texttt{--no-style} -- potlačí většinu stylů aplikace a použití externích fontů.
-    \item \texttt{--version}, \texttt{-v} -- zobrazí verzi aplikace.
-    \item \texttt{--verbose} -- umožní zobrazovat podrobnější informace o chybách a upozorněních, které aplikace vypisuje do terminálu.
-    \item \texttt{--help}, \texttt{-h} -- zobrazí nápovědu k podporovaným argumentům.
-    \item \texttt{--help-all} -- zobrazí úplnou nápovědu včetně nápovědy k argumentům knihovny Qt.
+    \item \texttt{-{}-no-style} -- potlačí většinu stylů aplikace a použití externích fontů.
+    \item \texttt{-{}-version}, \texttt{-v} -- zobrazí verzi aplikace.
+    \item \texttt{-{}-verbose} -- umožní zobrazovat podrobnější informace o chybách a upozorněních, které aplikace vypisuje do terminálu.
+    \item \texttt{-{}-help}, \texttt{-h} -- zobrazí nápovědu k podporovaným argumentům.
+    \item \texttt{-{}-help-all} -- zobrazí úplnou nápovědu včetně nápovědy k argumentům knihovny Qt.
 \end{itemize}
 
 Aplikace podporuje pouze vybrané akce ze souboru todo: \texttt{pick}, \texttt{drop}, \texttt{squash}, \texttt{fixup}, \texttt{edit} a \texttt{reword}.
 Akce \texttt{edit} se zpracovává stejně jako \texttt{pick}.
 Pokud soubor todo obsahuje akci \texttt{break}, aplikace ji ignoruje a při ukládání ji odstraní.
 Ostatní nepodporované akce způsobí, že aplikace uživatele upozorní na jejich výskyt a neumožní mu plán upravovat.
-Pokud je aplikace spuštěna s argumentem \texttt{--edit-todo}, ukončí se v takovém případě s nenulovým návratovým kódem.
+Pokud je aplikace spuštěna s argumentem \texttt{-{}-edit-todo}, ukončí se v takovém případě s nenulovým návratovým kódem.
 
 \subsection{Napojení na Git}
 

@@ -32,9 +32,9 @@ Zároveň poskytuje vhodnější prostředí pro implementaci některých funkci
 
 \section{Zprocesování \texttt{todo} souboru}
 
-Git při spuštění interaktivního \texttt{rebase} vytváří \texttt{todo} soubor jak jsme se dozvěděli v \ref{sec:rebase-flow}.
+Git při spuštění interaktivního rebase vytváří \texttt{todo} soubor jak jsme se dozvěděli v \ref{sec:rebase-flow}.
 Tento soubor je předán jako argument aplikaci a nyní budeme tento soubor muset zprocesovat.
-Ještě předtím budeme kontrolovat zda se nacházíme v průběhu \texttt{rebase}.
+Ještě předtím budeme kontrolovat zda se nacházíme v průběhu rebase.
 Nejdříve zkontrolujeme, zda se nacházíme v repozitáři pomocí cesty k souboru a funkce \texttt{git\_repository\_open}.
 Cesta k souboru je ve formátu \texttt{cesta-k-repozitáři/.git/rebase-merge/git-rebase-todo} a tedy stačí odstranit přebívající části a pomocí zbylé cesty se pokusit otevřít repozitář.
 Další položkou ke zkontrolování jsou soubory \texttt{orig-head} a \texttt{onto} v adresáři \texttt{.git/rebase-merge/}, které budeme později potřebovat a u kterých nám stačí zjistit zdali jsou neprázdné.
@@ -70,18 +70,18 @@ Prvky \texttt{std::list} však vlastní kontejner a jejich pozice je určena ite
 Ve vlastním seznamu, kde každá akce zná svého předchůdce a následníka, lze tyto operace provádět přímo.
 Jednu akci budeme reprezentovat strukturou \texttt{Action}, která bude obsahovat tyto položky: typ akce, commit (\texttt{git\_commit}), který je argumentem akce, modifikovanou zprávu (\texttt{reword} akce) a ukazatele na předchozí a na následující akci.
 
-\section{Simulování \texttt{rebase}}
+\section{Simulování rebase}
 \label{sec:simulation}
 
-V této části se zaměříme na simulaci průběhu \texttt{rebase} a hledání konfliktů.
-K simulaci kromě seznamu akcí potřebujeme znát také commit, na který se \texttt{rebase} aplikuje.
+V této části se zaměříme na simulaci průběhu rebase a hledání konfliktů.
+K simulaci kromě seznamu akcí potřebujeme znát také commit, na který se rebase aplikuje.
 Bez něj nelze žádný commit ze seznamu aplikovat.
 Tento commit zjistíme ze souboru \texttt{rebase-merge/onto}, který obsahuje jeden řádek s hashem cílového commitu.
 Po získání počátečního stavu stačí postupně aplikovat změny jednotlivých commitů ze seznamu a vytvářet z nich nové commity.
-Pokud bychom z výsledku aplikace změn aktuálního commitu nevytvořili nový commit, neměli bychom při aplikaci následujícího commitu správný výchozí stav a simulace by neodpovídala skutečnému průběhu \texttt{rebase}.
+Pokud bychom z výsledku aplikace změn aktuálního commitu nevytvořili nový commit, neměli bychom při aplikaci následujícího commitu správný výchozí stav a simulace by neodpovídala skutečnému průběhu rebase.
 K aplikaci změn můžeme použít funkci \texttt{git\_cherrypick\_commit}, která aplikuje změny zvoleného commitu a výsledek vrací jako index (\texttt{git\_index}).
 Tento index je pouze v paměti, nemění pracovní adresář a je možné pomocí \texttt{git\_index\_write\_tree\_to} vytvořit strom, který už bude uložený na disku a Git bude registovat.
-Tímto způsobem dostaneme správný průběh \texttt{rebase}, ale při změně jednotlivých akcí jsme nuceni všechny následující commity znovu vytvořit.
+Tímto způsobem dostaneme správný průběh rebase, ale při změně jednotlivých akcí jsme nuceni všechny následující commity znovu vytvořit.
 Knihovna také nabízí \texttt{git\_merge\_trees}, která místo commitů vyžaduje stromy a oproti \texttt{git\_cherrypick\_commit} musíme specifikovat strom předka (\emph{ancestor tree}).
 Strom předka představuje výchozí stav repozitáře, ze kterého vycházejí porovnávané verze.
 Pro \texttt{git\_cherrypick\_commit} je strom předka zvolen strom rodičovského commitu (\emph{parent commit tree}), na který jsou změny aplikovány.
@@ -154,7 +154,7 @@ Při řešení takového konfliktu máme několik možností jeho vyřešení:
 Pro úspěšné vyřešení konfliktu se musí zavolat \texttt{git add <file>} a po vyřešení všech konfliktů můžeme vytvořit výsledný slučovací commit.
 Při konfliktu v rebase se místo vytváření commitu volá \texttt{git rebase \-\-continue} a poté rebase pokračuje dál.
 Git také umožňuje řešení konfliktu uložit a při pozdějším nalezení stejného konfliktu se použije uložené řešení.
-Tato funkce je \texttt{git rerere}(reuse recorded resolution) a lze ji zapnout globálně pomocí \texttt{git config \-\-global rerere.enabled true}.
+Tato funkce je \texttt{git rerere}(reuse recorded resolution) a lze ji zapnout globálně pomocí \texttt{git config -{}-global rerere.enabled true}.
 Jedná se o jednu z funkcí, kterou libgit2 zatím nepodporuje a abychom jí mohli využít v naší aplikaci museli bychom kombinovat práci s knihovnou libgit2 a aplikací git.
 Z tohoto důvodu tuto funkcionalitu nebudeme podporovat.
 Pro vyřešení našich konfliktů stačí si zapamatovat trojici složenou z původního stromu, aplikovaného commitu a stromu s vyřešeným konfliktem.
