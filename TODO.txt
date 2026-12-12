@@ -1,5 +1,3 @@
-- Git
-    - obrazky
 - Nástroje
     - tabulka
     - rozepsat více
@@ -8,26 +6,9 @@
     - algoritmy
     - rozepsat a dokončit
 - Uživatelká dokumentace
+    - obrazky
 - Dev documentace
+- Future work
 - Závěr
 
-
-- popsat algoritmus 
-    - rebase (sequencer, C1 -> C2, stromy, diffs, co je to konflikt).
-    - patch splitter
-    - undo/redo
-    - limitace knihovny libgit2 (git rerere)
-    - logovani
-    - reaktivita + settings
-    - aktualizace (update_graph, update_nodes, markers, ...)
-    - zálohování (saves)
-
-
-
-- Harmonogram:
-    - 6.10 Nástroje
-    - 7-8.10 Implementace
-    - 9-12.10 Dokumentace
-
-    - 13.10 Obrazky
-    - 14.10 Zaver
+- TODO: fix save file resolution + splitting mode
