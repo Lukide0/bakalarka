@@ -1,14 +1,9 @@
 - Nástroje
-    - tabulka
-    - rozepsat více
+    - kontrola
 - Implementace
     - obrazky
-    - algoritmy
-    - rozepsat a dokončit
 - Uživatelká dokumentace
     - obrazky
-- Dev documentace
 - Future work
+	- rozsireni, ...
 - Závěr
-
-- TODO: fix save file resolution + splitting mode

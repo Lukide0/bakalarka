@@ -510,6 +510,8 @@ První commit obsahuje nově vytvořený strom a jako rodiče má původního ro
 Druhý commit obsahuje původní vypočítaný strom rozdělovaného commitu a jako rodiče má nově vytvořený první commit.
 Výsledná historie tak zachovává původní obsah změn, ale rozděluje jej do dvou samostatných commitů.
 
+% TODO: image of commits
+
 Před rozdělovanou akci vložíme novou akci stejného typu, která odkazuje na první vytvořený commit.
 Původní akci ponecháme na jejím místě, ale její commit nahradíme druhým vytvořeným commitem.
 
@@ -520,6 +522,8 @@ Typ původní akce se přitom zachovává i u nově vložené akce.
 Význam instrukcí \texttt{squash} a \texttt{fixup} se tak uplatní až při následném provádění rebase.
 
 \subsection{Řešení konfliktů}
+
+% TODO: image of commmits and worktree
 
 Pro vyřešení konfliktu potřebujeme znát vstupní stav, při jehož sloučení konflikt vznikl, a strom s jeho vyřešením.
 Vstupní informace získáme z konfliktního indexu a z aplikovaného commitu.
@@ -608,10 +612,15 @@ Ostatní vlastnosti commitu zachováme a původní commit nahradíme novým.
 Při zápisu do souboru \texttt{todo} aktivního rebase tak bude použita verze commitu, která již obsahuje vyřešené změny a při opětovné aplikaci by neměla způsobit stejný konflikt.
 Instrukce \texttt{break}, které aplikace při načtení ignoruje, do upraveného plánu nezapisujeme.
 
-Při zápisu do externího souboru \texttt{todo} zachováváme původní commity i uložená řešení konfliktů, aby nedošlo k jejich nahrazení pouze kvůli exportu plánu.
-U ostatních akcí zapisujeme původní typ akce spolu s identifikátorem původního commitu.
+Pro uložení původních commitů a uložených řešení konfliktů je nabídnut také zápisu do externího souboru.
+Soubor bude obsahovat kromě plánu s původními commity a uloženým řešením konfliktů, obsahovat cestu k repozitáři a commit na který se plán aplikuje.
+Tento soubor slouží k uložení stavu aplikace bez modifikace \texttt{todo} souboru a lze jej poté načíst místo \texttt{todo} souboru.
+
+% TODO: image of xml
 
 \section{Propojení funkcionalit}
+
+% TODO: image of app
 
 Jednotlivé části aplikace jsou propojeny prostřednictvím třídy \texttt{RebaseController}, která spravuje plán a jeho simulaci.
 Po načtení souboru \texttt{todo} vznikne seznam akcí, který je následně použit jako vstup simulace.
