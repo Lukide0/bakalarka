@@ -1,25 +1,30 @@
 \chapter*{Úvod}
 \addcontentsline{toc}{chapter}{Úvod}
 
-Při vývoji aplikací využíváme verzovací systémy, které nám umožňují snadnější správu zdrojových souborů, tvořící dannou aplikaci.
-Bez těchto systémů by vývojáři zdrojové soubory zkomprimovali do archivů, kde by každý archív představoval verzi aplikace.
-Naše práce se bude zabívat verzovacím systémem Git.
-Git udržuje historii zdrojových souborů v orientovaném grafu připomínající tvar stromu, kde jednotlivé vrcholy představují stav a orientované hrany přechody mezi nimi.
-Vývojáři většinou pracují na samostatné větvy, která se později sloučí s ostatní větví a tak je dobré udržovat větve přehledné.
-Větve můžeme upravovat pomocí řady příkazů, přičemž jedním z nejpoužívanějším je příkaz \texttt{rebase}.
-Tento příkaz nabízí i možnost spuštění v interaktivním režimu, kdy je nám poskytnut soubor \texttt{todo} v kterém můžeme upravovat historii.
+Při vývoji aplikací se využívají verzovací systémy, které usnadňují správu zdrojových souborů tvořících danou aplikaci.
+Bez těchto systémů by vývojáři museli zdrojové soubory ukládat například do archivů, přičemž každý archiv by představoval jednu verzi aplikace.
+Tato práce se zaměřuje na verzovací systém Git.
 
-Existuje mnoho nástrojů, které pracují se systémem Git a nabízejí snadnější práci s ním.
-Většina z nich se zaměřuje na běžné operace, jako je vytváření commitů nebo řešení slučovacích konfliktů.
-Pro práci se souborem \texttt{todo} však existují nástroje, které pouze nabízejí stejné funkce jako manuální úprava tohoto souboru nebo navíc pouze umožňují zobrazování commitů.
-Pokud bychom chtěli pouze slučovat nebo odstraňovat jednotlivé commity, vystačili bychom si s takovým nástrojem nebo textovým editorem.
-K pokročilejší práci jako je přeuspořádávání commitů bychom mohli také využít tyto nástroje, ale při přeuspořádání může vzniknou nemalé množství konfliktů na které narazíme až po ukončení práce s \texttt{todo} souborem.
-Nástroje nedokáží před ukončením práce tyto konflikty detekovat.
-Jako další užitečnou operací je rozdělení jednoho commitu na více, což nelze pomocí \texttt{rebase} jednoduše provést.
-Některé nástroje sice tuto funkcionalitu nabízejí, avšak nikoli při práci s \texttt{rebase}.
+Git zaznamenává historii změn v orientovaném acyklickém grafu, jehož vrcholy představují jednotlivé commity zachycující stav projektu a hrany vyjadřují vztahy mezi nimi.
+Vývojáři obvykle pracují v samostatných větvích, které následně slučují s jinými větvemi.
+Z tohoto důvodu je vhodné udržovat historii jednotlivých větví přehlednou.
+K úpravě historie větve lze využít řadu příkazů, mezi které patří také příkaz \texttt{git rebase}.
+Ten nabízí možnost spuštění v interaktivním režimu, ve kterém lze prostřednictvím souboru \texttt{todo} upravovat pořadí a způsob zpracování jednotlivých commitů.
 
-Cílem této práce je navrhnout a implementovat grafickou aplikaci pro práci s histrorií gitové větve, která umožní uživateli přeuspořádání, rozdělování, slučování commitů, úpravu jejich zpráv a zobrazování potenciálních konflitů.
-V této práci nejprve vysvětlíme princip fungování systému Git a představíme existující nástroje usnadňující práci s ním.
-Následně se budeme věnovat návrhu a implementace aplikace.
-Dále následuje kompletní dokumentace, a to jak programátorská, tak uživatelská.
-Práci uzavírá kapitola Závěr, ve které shrneme výslednou aplikaci a navrhneme možnosti jejího dalšího rozšíření.
+Pro práci se systémem Git existuje řada nástrojů, které usnadňují provádění běžných operací, jako je vytváření commitů nebo řešení slučovacích konfliktů.
+Některé z nich umožňují také práci se souborem \texttt{todo}, avšak jejich možnosti se často omezují na grafické zobrazení commitů nebo úpravu tohoto souboru.
+Pro jednodušší operace, jako je slučování či odstraňování commitů, mohou být tyto nástroje dostačující, případně lze využít přímo textový editor.
+
+Při pokročilejších úpravách historie, například při změně pořadí commitů, mohou během následného provádění operací definovaných v souboru \texttt{todo} vzniknout konflikty.
+Jejich výskyt proto nemusí být zřejmý již při samotné úpravě tohoto souboru.
+Některé existující nástroje sice umožňují potenciální konflikty předem detekovat, tato funkcionalita však není dostupná ve všech porovnávaných nástrojích.
+Další užitečnou operací je rozdělení jednoho commitu na více samostatných commitů.
+Tuto operaci nelze pomocí interaktivního rebase provést jediným krokem.
+Některé nástroje sice její podporu nabízejí, avšak nikoli v rámci práce s interaktivním rebase.
+
+Cílem této práce je navrhnout a implementovat grafickou aplikaci pro úpravu historie gitové větve.
+Aplikace umožní přeuspořádávání, rozdělování a slučování commitů, úpravu jejich zpráv a zobrazování potenciálních konfliktů.
+Práce nejprve vysvětluje princip fungování systému Git a představuje existující nástroje, které usnadňují práci s tímto systémem.
+Následně se věnuje návrhu a implementaci vlastní aplikace.
+Součástí práce je také uživatelská dokumentace.
+Závěrečná kapitola shrnuje výslednou aplikaci a navrhuje možnosti jejího dalšího rozšíření.

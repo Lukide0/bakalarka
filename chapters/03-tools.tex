@@ -13,9 +13,6 @@ Jejich vlastnosti jsou následně porovnány z hlediska funkcionalit relevantní
 
 \section{LazyGit}
 
-
-
-
 LazyGit je terminálová aplikace poskytující interaktivní rozhraní pro práci s Gitem.
 Jednotlivé části repozitáře zobrazuje v samostatných panelech, mezi kterými se uživatel pohybuje pomocí klávesnice.
 
@@ -153,7 +150,13 @@ Zatímco GitHub Desktop se zaměřuje především na běžnou správu repozitá
     \small
     \renewcommand{\arraystretch}{1.2}
     \setlength{\tabcolsep}{3pt}
-    \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X l l c@{}}
+    \begin{tabularx}{\textwidth}{
+        @{}
+        l
+        *{3}{>{\raggedright\arraybackslash}X}
+        c
+        @{}
+    }
         \toprule
         \textbf{Nástroj} &
         \textbf{Rozhraní} &
@@ -163,16 +166,20 @@ Zatímco GitHub Desktop se zaměřuje především na běžnou správu repozitá
         \midrule
         LazyGit & Terminálové & Linux / macOS / Win. & MIT & Ano \\
         GitKraken & Grafické & Linux / macOS / Win. & Proprietární & Ano \\
-        GitLens & Rozšíření editoru & Linux / macOS / Win. & Proprietární & Ano \\
-        GitHub Desktop & Grafické & macOS / Win. & MIT & Částečně$^*$ \\
+        GitHub Desktop & Grafické & macOS / Win. & MIT & Částečně\textsuperscript{*} \\
+        GitLens & Rozšíření editoru & Linux / macOS / Win. & Částečně proprietární\textsuperscript{**} & Ano \\
         Sourcetree & Grafické & macOS / Win. & Proprietární & Ano \\
         Tower & Grafické & macOS / Win. & Proprietární & Ano \\
         TortoiseGit & Integrace do Windows & Windows & GPLv2 & Ano \\
         SmartGit & Grafické & Linux / macOS / Win. & Proprietární & Ano \\
         \bottomrule
         \noalign{\vskip 4pt}
-        \multicolumn{5}{@{}p{\textwidth}@{}}{\footnotesize \textit{Pozn.:}
-        $^*$ Není dostupný editor pro interaktivní rebase.} \\
+        \multicolumn{5}{@{}p{\textwidth}@{}}{%
+            \footnotesize
+            \textit{Pozn.:}\newline
+            \textsuperscript{*} GitHub Desktop nenabízí editor pro interaktivní rebase.\newline
+            \textsuperscript{**} GitLens je převážně licencován pod MIT a některé jeho části podléhají proprietární licenci.
+        }
     \end{tabularx}
     \caption{Srovnání vybraných nástrojů pro práci s Gitem}
     \label{tab:git-tools}

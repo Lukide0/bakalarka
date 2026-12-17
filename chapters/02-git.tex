@@ -106,6 +106,8 @@ Git pro textovou reprezentaci změn používá formát vycházející z \emph{un
 Výstup se skládá z hlavičky souboru a jednoho nebo více bloků změn označovaných jako \emph{hunks} \cite{git-diff}.
 Následující příklad ukazuje změnu souboru, ve kterém byl upraven jeden řádek a přidán nový:
 
+\begin{figure}[htbp]
+    \centering
 \begin{code}
 diff --git a/example.txt b/example.txt
 index 1111111..2222222 100644
@@ -118,6 +120,8 @@ Prvni radek
 +novy radek
 Posledni radek
 \end{code}
+\caption{Ukázka rozdílu ve formátu diff}
+\end{figure}
 
 První řádek začínající \texttt{diff --git} označuje porovnávaný soubor.
 Předpona \texttt{a/} označuje jeho původní verzi a \texttt{b/} novou verzi.
@@ -140,6 +144,8 @@ Git dokáže identifikovat například přejmenování nebo kopírování soubor
 Tyto informace jsou uvedeny v rozšířené hlavičce před samotnými bloky změn.
 Detekce přejmenování a kopírování se provádí na základě podobnosti obsahu souborů \cite{git-diff}.
 Následující příklad ukazuje přejmenování souboru, ve kterém byl přidán jeden nový řádek:
+\begin{figure}[htbp]
+    \centering
 \begin{code}
 diff --git a/example_1.txt b/example_2.txt
 similarity index 65%
@@ -152,6 +158,8 @@ index cd08755..a544d55 100644
  Hello world!
 +Hello!
 \end{code}
+\caption{Ukázka přejmenovaného souboru ve formátu diff}
+\end{figure}
 
 U binárních souborů se běžně nepoužívá textová reprezentace založená na jednotlivých řádcích.
 Git může místo ní zobrazit informaci o rozdílu mezi binárními soubory.
@@ -236,6 +244,9 @@ Pro zobrazení informací o konfliktních záznamech v indexu lze použít pří
 Ten vypíše jednotlivé záznamy včetně jejich stupně, cesty a identifikátoru objektu.
 Díky tomu lze zjistit, které verze souboru jsou při řešení konfliktu dostupné \cite{git-ls-files}.
 Ukázka výpisu konfliktního indexu vzniklém při slučování větví:
+
+\begin{figure}[htbp]
+    \centering
 \begin{code}[fontsize=\footnotesize]
 $ git ls-files --stage
 100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0       README.md
@@ -243,6 +254,8 @@ $ git ls-files --stage
 100644 647a90ff9788c3a81e79573bc7ecf2bc8665fb34 2       example.txt
 100644 cd0875583aabe89ee197ea133980a9085d08e497 3       example.txt
 \end{code}
+    \caption{Výpis souborů v indexu Git pomocí příkazu \texttt{git ls-files --stage}}
+\end{figure}
 
 Řešení konfliktu spočívá ve vytvoření výsledného obsahu souboru, který odpovídá požadovanému stavu.
 Po dokončení úprav je nutné výslednou verzi přidat do indexu, například pomocí příkazu \texttt{git add}.
