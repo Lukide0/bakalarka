@@ -43,28 +43,38 @@
 
 % Nepovinné poděkování (vedoucímu práce, konzultantovi, tomu, kdo
 % vám nosil pizzu a vařil čaj apod.)
-\def\Dedication{%
-\xxx{Poděkování.}
-}
+%\def\Dedication{%
+%\xxx{Poděkování.}
+%}
 
 % Abstrakt (doporučený rozsah cca 80-200 slov; nejedná se o zadání práce)
-\def\Abstract{%
-\xxx{Abstrakt.}
+\def\Abstract{
+Úprava historie commitů v systému Git pomocí interaktivního rebase umožňuje upravit historii potřebám vývojářů.
+Změny pořadí a obsahu commitů však mohou při jejich následném provádění vést ke konfliktům, jejichž odhalení až v této fázi může komplikovat celý proces.
+Tato práce se zabývá analýzou existujících nástrojů pro úpravu historie větví a na jejím základě navrhuje a implementuje grafickou aplikaci pro práci s interaktivním rebase.
+Aplikace umožňuje přeuspořádávat a rozdělovat commity, upravovat jejich zprávy a simulovat navrhované změny za účelem odhalení potenciálních konfliktů.
+Nalezené konflikty lze řešit prostřednictvím externího nástroje a jejich vyřešení následně promítnout do simulace.
+Hlavním cílem aplikace je zjednodušit úpravu historie větví a umožnit vývojářům odhalit a řešit potenciální konflikty ještě před skutečným provedením změn.
 }
 
 % Anglická verze abstraktu
-\def\AbstractEN{%
-\xxx{Abstract.}
+\def\AbstractEN{
+Modifying commit history in Git using interactive rebase allows developers to edit the history to their needs.
+However, changes to the order and content of commits can lead to conflicts during their subsequent execution and discovering them at this stage can complicate the entire process.
+This thesis analyzes existing tools for modifying branch history and based on this analysis, designs and implements a graphical application for working with interactive rebase.
+The application allows users to reorder and split commits, edit commit messages and simulate proposed changes to identify potential conflicts.
+Detected conflicts can be resolved using an external tool and the resolutions can then be incorporated into the simulation.
+The main goal of the application is to simplify branch history modification and allow developers to identify and resolve potential conflicts before actually applying the changes.
 }
 
 % 3 až 5 klíčových slov (doporučeno) oddělených \sep
 % Hodí se pro nalezení práce podle tématu.
-\def\ThesisKeywords{%
-\xxx{klíčové slovo\sep složitější fráze}
+\def\ThesisKeywords{
+Git\sep interaktivní rebase\sep úprava historie commitů
 }
 
 \def\ThesisKeywordsEN{
-\xxx{key\sep words}
+Git\sep interactive rebase\sep editing commit history
 }
 
 % Pokud některá z položek metadat obsahuje TeXové řídící sekvence, je potřeba
