@@ -20,7 +20,7 @@ Git využívá adresář \texttt{.git}, ve kterém jsou uložena metadata repozi
 V běžném repozitáři se objektová databáze nachází v adresáři \texttt{.git/objects}.
 Git objekty jsou neměnné a jejich identifikátor je vypočítán pomocí kryptografické hašovací funkce z typu a obsahu objektu.
 Standardně se používá algoritmus SHA-1, který vytváří identifikátory složené ze 40 hexadecimálních znaků.
-Git podporuje také formát založený na algoritmu SHA-256, jehož identifikátory mají využívají 64 hexadecimálních znaků \cite{git-data-model,git-hash-function-transition}.
+Git podporuje také formát založený na algoritmu SHA-256, jehož identifikátory mají 64 hexadecimálních znaků \cite{git-data-model,git-hash-function-transition}.
 
 Nově vytvořené objekty se mohou ukládat jako samostatné komprimované soubory označované jako \emph{loose objects}.
 V takovém případě první dva znaky identifikátoru určují název podadresáře a zbývající znaky tvoří název souboru.
@@ -92,7 +92,7 @@ Na rozdíl od objektu typu \emph{tree}, který zachycuje hierarchickou strukturu
 Při vytvoření commitu Git z obsahu indexu vytvoří stromovou strukturu, na kterou nový commit odkazuje \cite{git-data-model}.
 
 Jednotlivé části lze mezi sebou porovnávat pomocí příkazu \texttt{git diff}.
-Například příkaz \texttt{git diff} porovnává pracovní strom s indexem, zatímco \texttt{git diff --cached} porovnává index s posledním commitem.
+Například příkaz \texttt{git diff} porovnává pracovní strom s indexem, zatímco \texttt{git diff -{}-cached} porovnává index s posledním commitem.
 Pomocí identifikátorů commitů lze porovnávat také různé stavy historie repozitáře \cite{git-diff}.
 
 \section{Diff}
@@ -123,13 +123,13 @@ Posledni radek
 \caption{Ukázka rozdílu ve formátu diff}
 \end{figure}
 
-První řádek začínající \texttt{diff --git} označuje porovnávaný soubor.
+První řádek začínající \texttt{diff -{}-git} označuje porovnávaný soubor.
 Předpona \texttt{a/} označuje jeho původní verzi a \texttt{b/} novou verzi.
 Následující řádek začínající \texttt{index} obsahuje identifikátory objektů typu \emph{blob}, které představují obsah souboru před změnou a po ní.
 Poslední hodnota na tomto řádku označuje režim souboru.
 V případě, že se režim změnil, je starý a nový režim uvedeny samostatně \cite{git-diff}.
 
-Řádky začínající \texttt{---} a \texttt{+++} označují původní a novou verzi souboru.
+Řádky začínající \texttt{-{}-{}-} a \texttt{+++} označují původní a novou verzi souboru.
 Za nimi následují jednotlivé bloky změn.
 Hlavička bloku začínající znaky \texttt{@@} určuje rozsah řádků v obou verzích souboru.
 V uvedeném příkladu \texttt{-1,3} označuje, že blok obsahuje tři řádky původní verze počínaje prvním řádkem, zatímco \texttt{+1,4} označuje čtyři řádky nové verze počínaje prvním řádkem \cite{git-diff}.
@@ -163,7 +163,7 @@ index cd08755..a544d55 100644
 
 U binárních souborů se běžně nepoužívá textová reprezentace založená na jednotlivých řádcích.
 Git může místo ní zobrazit informaci o rozdílu mezi binárními soubory.
-Pomocí přepínače \texttt{--binary} lze vytvořit také binární patch, který je možné aplikovat příkazem \texttt{git apply} \cite{git-diff}.
+Pomocí přepínače \texttt{-{}-binary} lze vytvořit také binární patch, který je možné aplikovat příkazem \texttt{git apply} \cite{git-diff}.
 
 Diff lze využít nejen k zobrazení změn, ale také k jejich dalšímu zpracování.
 Slouží například ke kontrole provedených úprav, porovnávání různých verzí souborů nebo přípravě změn pro přenos mezi repozitáři.
@@ -254,7 +254,7 @@ $ git ls-files --stage
 100644 647a90ff9788c3a81e79573bc7ecf2bc8665fb34 2       example.txt
 100644 cd0875583aabe89ee197ea133980a9085d08e497 3       example.txt
 \end{code}
-    \caption{Výpis souborů v indexu Git pomocí příkazu \texttt{git ls-files --stage}}
+    \caption{Výpis souborů v indexu Git pomocí příkazu \texttt{git ls-files -{}-stage}}
 \end{figure}
 
 Řešení konfliktu spočívá ve vytvoření výsledného obsahu souboru, který odpovídá požadovanému stavu.
@@ -265,7 +265,7 @@ Tím se konfliktní záznamy nahradí běžným záznamem ve stupni 0, případn
 \subsection{Označení stran při operaci rebase}
 
 Při interpretaci označení \emph{ours} a \emph{theirs} je potřeba zohlednit, že jejich význam se při operaci rebase liší od běžného slučování větví.
-Git při rebase se postupně aplikují jednotlivé commity na cílovou větev.
+Git při rebase postupně aplikuje jednotlivé commity na cílovou větev.
 Označení \emph{ours} proto představuje dosavadní výsledek rebase, který vychází z cílové větve a již aplikovaných commitů.
 Označení \emph{theirs} naopak představuje původní větev, jejíž commit se právě aplikuje.
 Z pohledu uživatele se tedy význam obou stran oproti běžnému slučování jeví jako obrácený \cite{git-rebase}.
@@ -320,8 +320,8 @@ Pokud během aplikace některého commitu vznikne konflikt, Git pozastaví prov�
 Uživatel musí nejprve vyřešit konfliktní soubory a následně označit jejich výsledné verze jako vyřešené přidáním do indexu.
 Poté lze pokračovat v operaci pomocí příkazu \texttt{git rebase --continue} \cite{git-rebase}.
 
-Kromě pokračování nabízí Git také možnost přeskočit commit, který konflikt způsobil, pomocí příkazu \texttt{git rebase --skip}.
-Pokud si uživatel přeje celou operaci zrušit, může použít příkaz \texttt{git rebase --abort}, kterým se repozitář vrátí do stavu před zahájením rebase \cite{git-rebase}.
+Kromě pokračování nabízí Git také možnost přeskočit commit, který konflikt způsobil, pomocí příkazu \texttt{git rebase -{}-skip}.
+Pokud si uživatel přeje celou operaci zrušit, může použít příkaz \texttt{git rebase -{}-abort}, kterým se repozitář vrátí do stavu před zahájením rebase \cite{git-rebase}.
 
 Po úspěšném vyřešení konfliktu a pokračování operace Git naváže na stav obsahující výsledné změny konfliktu a pokračuje aplikací zbývajících commitů.
 Nové commity proto mohou vycházet z obsahu, který se liší od původní historie, protože do něj byly zahrnuty také úpravy provedené během řešení konfliktů.

@@ -1,4 +1,4 @@
-\chapter{Uživatelká dokumentace}
+\chapter{Uživatelská dokumentace}
 
 \section{Instalace a sestavení}
 
@@ -66,11 +66,11 @@ Nastavení lze provést například následujícími příkazy:
 
 \begin{verbatim}
 git config --global sequence.editor "cesta-k-programu --edit-todo"
-GIT_SEQUENCE_EDITOR="cesta-k-programu --edit-todo"
+export GIT_SEQUENCE_EDITOR="cesta-k-programu --edit-todo" 
 
 # Alternativně lze použít připravený wrapper:
 git config --global sequence.editor "cesta-k-wrapper.sh"
-GIT_SEQUENCE_EDITOR="cesta-k-wrapper.sh"
+export GIT_SEQUENCE_EDITOR="cesta-k-wrapper.sh" 
 \end{verbatim}
 
 Po nastavení jedné z těchto možností Git při spuštění interaktivního rebase otevře tuto aplikaci namísto běžného textového editoru.
@@ -244,7 +244,7 @@ Během práce s externě uloženým plánem se proto nedoporučuje spouštět p�
 
 Konflikty mohou vzniknout například při přesouvání akcí, změně jejich typu nebo v důsledku řešení některého z předchozích konfliktů.
 Každý konfliktní soubor je zobrazen ve stromové struktuře. ve které lze zahájit řešení konfliktu.
-Konflikt lze možné začít řešit pomocí tlačítka \emph{Start}.
+Řešení konfliktu lze spustit tlačítkem \emph{Start}.
 
 Pro řešení konfliktu aplikace vytvoří nový \emph{git worktree}, který slouží výhradně k tomuto účelu.
 Tento pracovní strom je odstraněn po dokončení řešení nebo po jeho zahození.

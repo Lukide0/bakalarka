@@ -93,25 +93,24 @@ Ostatní akce ze seznamu \texttt{todo} se ve funkci \texttt{pick\_commits} zprac
 Akce \texttt{exec} spustí zadaný příkaz.
 Po jeho provedení Git zkontroluje návratovou hodnotu a také to, zda příkaz nezanechal změny v indexu nebo pracovním adresáři.
 Pokud příkaz skončí chybou nebo po jeho dokončení zůstanou v repozitáři neuložené změny, provádění rebase se pozastaví.
-Po odstranění problému, případně po uložení změn, lze pokračovat příkazem \texttt{git rebase --continue} \cite{git-source-sequencer-255,git-rebase-255}.
+Po odstranění problému, případně po uložení změn, lze pokračovat příkazem \texttt{git rebase -{}-continue} \cite{git-source-sequencer-255,git-rebase-255}.
 
 Akce \texttt{drop} přeskočí odpovídající commit, takže jeho změny nejsou do výsledné historie zahrnuty.
 Akce \texttt{break} naopak pozastaví provádění rebase na aktuálním stavu, aniž by aplikovala další commit.
-V pokračování operace lze následně pokračovat pomocí příkazu \texttt{git rebase --continue} \cite{git-rebase-255,git-source-sequencer-255}.
 
 Interaktivní rebase umožňuje také zachovat slučovací commity, a tím i původní větvení historie.
 Ve výchozím nastavení jsou slučovací commity ze seznamu vynechány a výsledná historie je lineární.
-Zachování větvení lze vyžádat příznakem \texttt{--rebase-merges} nebo konfigurační položkou \texttt{rebase.rebaseMerges}.
+Zachování větvení lze vyžádat příznakem \texttt{-{}-rebase-merges} nebo konfigurační položkou \texttt{rebase.rebaseMerges}.
 Při tomto režimu se mění generování seznamu \texttt{todo}, který kromě běžných akcí může obsahovat také příkazy \texttt{label}, \texttt{reset} a \texttt{merge}.
 Samotnou operaci sloučení při zpracování příkazu \texttt{merge} zajišťuje funkce \texttt{do\_merge} \cite{git-rebase-255,git-source-sequencer-255}.
 
 Samostatnou akcí je také \texttt{update-ref}, která slouží k aktualizaci referencí na přepisované commity.
-Do seznamu ji Git může automaticky vložit při použití příznaku \texttt{--update-refs} nebo konfigurační položky \texttt{rebase.updateRefs}.
+Do seznamu ji Git může automaticky vložit při použití příznaku \texttt{-{}-update-refs} nebo konfigurační položky \texttt{rebase.updateRefs}.
 Tato akce nesouvisí přímo se zachováním slučovacích commitů a může se proto objevit i při rebase lineární historie.
 Aktualizují se jí zejména větve ukazující na přepisované commity \cite{git-rebase-255}.
 
 Z hlediska predikce konfliktů je podstatné, že při běžném lineárním rebase vznikají konflikty při aplikaci jednotlivých commitů prostřednictvím funkce \texttt{do\_pick\_commit}.
-Při použití režimu \texttt{--rebase-merges} mohou vzniknout také při zpracování akce \texttt{merge}, kterou provádí funkce \texttt{do\_merge}.
+Při použití režimu \texttt{-{}-rebase-merges} mohou vzniknout také při zpracování akce \texttt{merge}, kterou provádí funkce \texttt{do\_merge}.
 
 \section{Rozsah podpory aplikace}
 \label{sec:scope}

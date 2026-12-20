@@ -233,7 +233,7 @@ Vstupem algoritmu je seznam nevyřešených konfliktních souborů, jejich zázn
 Pro každý konfliktní soubor si uchováváme jeho cestu a stav, který určuje, zda při sledování hledáme také operaci vedoucí k odstranění souboru.
 Pokud je v konfliktním indexu k dispozici záznam \emph{their}, použijeme jeho cestu.
 Pokud tento záznam chybí, ale existuje záznam \emph{our}, použijeme cestu z něj a nastavíme stav odpovídající hledání odstranění.
-Konfliktní soubory, u kterých nelze získat použitelnou cestu z těchto záznamů nesledujeme.
+Konfliktní soubory, u kterých nelze získat použitelnou cestu z těchto záznamů nebudeme sledovat.
 
 Následně postupně porovnáváme stromy jednotlivých kroků.
 V každé iteraci získáme rozdíl mezi stromem po provedení dané akce a stromem, který jí předcházel.
@@ -255,7 +255,7 @@ Výsledkem je seznam akcí, jejichž změny zasahují do souborů účastnícíc
 \subsection{Řešení konfliktů}
 
 Při nalezení konfliktu nemůže simulace pokračovat a je nutné konflikt vyřešit.
-V textových souborech Git obvykle vyznačuje konfliktní části pomocí značek \texttt{<<<<<<<}, \texttt{=======} a \texttt{>>>>>>>}.
+V textových souborech Git obvykle vyznačuje konfliktní části pomocí značek \texttt{<{}<{}<{}<{}<{}<{}<}, \texttt{=======} a \texttt{>{}>{}>{}>{}>{}>{}>}.
 Obsah mezi těmito značkami představuje konfliktní varianty obou stran.
 Při použití stylu DIFF3 nebo ZDIFF3 se může ve výstupu objevit také značka \texttt{|||||||}, která odděluje společnou výchozí verzi.
 
@@ -310,7 +310,7 @@ K tomu využijeme funkce \texttt{git\_index\_conflict\_remove} a \texttt{git\_in
 Nejprve odstraníme konfliktní záznamy daného souboru a následně přidáme záznam odpovídající uloženému řešení.
 Pokud řešení představuje odstranění souboru, po odstranění konfliktních záznamů již žádný běžný záznam souboru nepřidáváme.
 
-Pokud se podaří nahradit všechna konfliktní řešení, výsledný index již neobsahuje konflikty, tak lze jej převést na strom a pokračovat v simulaci.
+Pokud se podaří nahradit všechna konfliktní řešení, výsledný index již neobsahuje konflikty, a lze jej tedy převést na strom a pokračovat v simulaci.
 
 Zde je změna funkce z algoritmu \ref{algo:simulate}:
 
@@ -502,6 +502,7 @@ D \leftarrow D + A - R.
 
 Výsledný \texttt{diff} po zpracování všech bloků dokončíme přidáním hlavičky pro daný soubor.
 Stejným způsobem zpracujeme všechny změněné soubory a jejich změny přidáme do výsledného \texttt{diff}.
+Pokud výsledný \texttt{diff} obsahuje všechny nebo žádné změny, pak informujeme uživatele o nesprávném výběru řádků, jinak by rozdělený commit byl prázdný.
 Ten následně aplikujeme na strom před rozdělovanou akcí pomocí funkce \texttt{git\_apply\_to\_tree}.
 Výsledný index převedeme na strom pomocí funkce \texttt{git\_index\_write\_tree\_to}.
 
@@ -612,8 +613,8 @@ Ostatní vlastnosti commitu zachováme a původní commit nahradíme novým.
 Při zápisu do souboru \texttt{todo} aktivního rebase tak bude použita verze commitu, která již obsahuje vyřešené změny a při opětovné aplikaci by neměla způsobit stejný konflikt.
 Instrukce \texttt{break}, které aplikace při načtení ignoruje, do upraveného plánu nezapisujeme.
 
-Pro uložení původních commitů a uložených řešení konfliktů je nabídnut také zápisu do externího souboru.
-Soubor bude obsahovat kromě plánu s původními commity a uloženým řešením konfliktů, obsahovat cestu k repozitáři a commit na který se plán aplikuje.
+Pro uložení původních commitů a uložených řešení konfliktů je nabízena také možnost zápisu do externího souboru.
+Externí soubor bude kromě plánu s původními commity a uloženým řešením konfliktů obsahovat také cestu k repozitáři a identifikátor commitu, na který se plán aplikuje.
 Tento soubor slouží k uložení stavu aplikace bez modifikace \texttt{todo} souboru a lze jej poté načíst místo \texttt{todo} souboru.
 
 % TODO: image of xml
