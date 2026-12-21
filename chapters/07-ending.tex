@@ -1,0 +1,22 @@
+\chapter*{Závěr}
+\addcontentsline{toc}{chapter}{Závěr}
+
+Cílem práce bylo navrhnout a implementovat grafickou aplikaci, která usnadní úpravu historie commitů v systému Git.
+Nejprve jsme popsali princip fungování interaktivního rebase a představili nástroje, které nabízejí obdobné možnosti.
+Na základě této analýzy jsme navrhli a implementovali aplikaci založenou na simulaci instrukcí interaktivního rebase.
+
+Veškeré operace při úpravě historie se v aplikaci provádějí nad její simulovanou podobou.
+Uživatel může měnit pořadí commitů, rozdělovat je a upravovat jejich zprávy.
+Simulace zároveň umožňuje odhalit potenciální konflikty, které mohou při provádění navržených změn vzniknout.
+Nalezené konflikty lze řešit prostřednictvím externího nástroje a výsledek jejich řešení následně promítnout zpět do simulace.
+Součástí implementace je také zápis upraveného seznamu instrukcí zpět do souboru \texttt{todo}.
+Dále jsme se zabývali jednotlivými operacemi, které lze se seznamem instrukcí provádět, a jejich vzájemnými závislostmi.
+
+Ne všechny instrukce interaktivního rebase jsou v aktuální verzi aplikace implementovány.
+Podpora některých z nich by vyžadovala zásadní změny v návrhu aplikace, protože by bylo nutné umožnit práci s commity, které mají dva nebo více rodičů.
+Tato změna by se promítla nejen do způsobu reprezentace historie commitů, ale také do samotné simulace a podoby aplikace.
+Současná implementace však poskytuje základ, na kterém lze při dalším rozvoji aplikace stavět a postupně rozšiřovat podporu dalších instrukcí.
+
+Možnosti dalšího rozvoje se nabízejí především v oblasti řešení konfliktů, kde aplikace v současnosti využívá externí nástroje.
+Jedním z možných směrů je rozšíření jejich propojení s aplikací, případně implementace vlastního řešení konfliktů.
+Další možností je podpora zbývajících instrukcí interaktivního rebase, která by rozšířila možnosti úpravy historie commitů.
