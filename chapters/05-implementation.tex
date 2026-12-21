@@ -36,6 +36,8 @@ Grafická podoba aplikace byla upřednostněna před terminálovým rozhraním p
 Grafické rozhraní umožňuje prezentovat informace přehlednějším způsobem a usnadňuje ovládání aplikace.
 Zároveň poskytuje vhodnější prostředí pro implementaci některých funkcionalit, které by prostřednictvím terminálového rozhraní mohly být méně intuitivní nebo uživatelsky méně pohodlné.
 
+Aplikace je vyvíjena primárně pro linuxové distribuce.
+
 \section{Zpracování \texttt{todo} souboru}
 
 Git při spuštění interaktivního rebase vytváří soubor \texttt{todo}, jak jsme se dozvěděli v sekci \ref{sec:rebase-flow}.
@@ -43,11 +45,11 @@ Tento soubor je předán aplikaci jako argument a je nutné jej nejprve zpracova
 Ještě před jeho načtením ověříme, zda se skutečně nacházíme v průběhu rebase.
 
 Nejprve se pokusíme otevřít repozitář pomocí funkce \texttt{git\_repository\_open}.
-Cesta k souboru je v očekávaném případě ve tvaru \texttt{cesta-k-repozitáři/.git/rebase-merge/git-rebase-todo}.
+Cesta k souboru je v očekávaném případě ve tvaru \path{cesta-k-repozitari/.git/rebase-merge/git-rebase-todo}.
 Z této cesty odvodíme cestu k repozitáři odstraněním části odpovídající umístění souboru \texttt{todo}.
 Následně ověříme, zda lze repozitář pomocí získané cesty otevřít.
 
-Dalším krokem je kontrola souborů \texttt{orig-head} a \texttt{onto} v adresáři \texttt{.git/rebase-merge/}.
+Dalším krokem je kontrola souborů \texttt{orig-head} a \texttt{onto} v adresáři \path{.git/rebase-merge/}.
 Oba soubory budeme potřebovat v dalších částech implementace, a proto ověříme jejich existenci a neprázdný obsah.
 Tím získáme potřebné informace pro ověření probíhajícího rebase a následnou simulaci jeho průběhu.
 
@@ -163,16 +165,22 @@ Stromy akcí před touto pozicí zůstávají platné a není nutné je znovu vy
 \begin{algorithmic}[1]
 \Function{simulate}{$actions$, $base\_tree$}
     \ForAll{$action \in actions$}
-        \If{$action$ není drop}
-            \State $(index, conflict) \gets \Call{simulate\_single}{action, base\_tree}$
-            \If{$conflict$}
-                \State $(base\_tree, unresolved\_conflict) \gets \Call{resolve\_conflict}{index, base\_tree, action}$
-                \If{$unresolved\_conflict$}
-                    \State \Return 
-                \EndIf
-            \Else
-                \State $base\_tree \gets \mbox{$index$ převedený na strom}$
+        \If{$action$ je drop}
+            \State $action.tree \gets base\_tree$
+            \State \textbf{continue}
+        \EndIf
+        \State $(index, conflict) \gets \Call{simulate\_single}{action, base\_tree}$
+        \If{$conflict$}
+            \State $(base\_tree, unresolved\_conflict) \gets$ \newline
+                \hspace*{\algorithmicindent}
+                \hspace*{\algorithmicindent}
+                \hspace*{\algorithmicindent}
+                $\Call{resolve\_conflict}{index, base\_tree, action}$
+            \If{$unresolved\_conflict$}
+                \State \Return 
             \EndIf
+        \Else
+            \State $base\_tree \gets \mbox{$index$ převedený na strom}$
         \EndIf
         \State $action.tree \gets base\_tree$
     \EndFor
@@ -214,7 +222,7 @@ Protože simulujeme jedinou lineární posloupnost akcí, může v rámci jedné
 Po nalezení konfliktu tedy není nutné pokračovat v aplikaci následujících akcí, dokud není konflikt vyřešen.
 
 Knihovna libgit2 poskytuje také rozhraní pro procházení jednotlivých konfliktů v indexu.
-Pomocí funkcí \texttt{git\_index\_conflict\_iterator\_new} a \texttt{git\_index\_conflict\_next} získáme pro každý konfliktní soubor záznamy \emph{ancestor}, \emph{our} a \emph{their} \cite{libgit2-api}.
+Pomocí \path{git_index_conflict_iterator_new} a \path{git_index_conflict_next} získáme pro každý konfliktní soubor záznamy \emph{ancestor}, \emph{our} a \emph{their} \cite{libgit2-api}.
 Každý záznam je reprezentován ukazatelem na strukturu \texttt{git\_index\_entry}, která kromě informací o souboru obsahuje také identifikátor objektu \texttt{git\_oid}, pomocí něhož lze získat jeho obsah.
 
 Jednotlivé záznamy interpretujeme vzhledem ke způsobu aplikace změn v naší simulaci následovně:
@@ -356,8 +364,8 @@ Pro pohodlnější úpravu seznamu akcí je vhodné uživateli zobrazovat rozdí
 K jejich zobrazení potřebujeme znát oba porovnávané stromy, což v případě akcí s nevyřešeným konfliktem není možné.
 Získané změny nám později poslouží také jako podklad pro jejich rozdělování na menší části.
 
-K získání rozdílů mezi dvěma stromy nabízí libgit2 funkci \texttt{git\_diff\_tree\_to\_tree}.
-Pro přesnější identifikaci změn lze následně využít funkci \texttt{git\_diff\_find\_similar}.
+K získání rozdílů mezi dvěma stromy nabízí libgit2 funkci \path{git_diff_tree_to_tree}.
+Pro přesnější identifikaci změn lze následně využít funkci \path{git_diff_find_similar}.
 Bez jejího použití by se přejmenování souboru mohlo projevit dvěma samostatnými záznamy, a to odstraněním původního souboru a přidáním nového.
 V současné implementaci využíváme rozpoznávání přejmenování, nikoli kopírování souborů.
 

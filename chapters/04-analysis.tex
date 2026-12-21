@@ -13,8 +13,8 @@ Při běžném přehrávání neslučovacího commitu Git pomocí třícestného
 Výsledný konflikt tedy závisí nejen na samotném přehrávaném commitu, ale také na stavu, který vznikl aplikací předchozích položek seznamu.
 Aby bylo možné tyto konflikty předvídat, je nutné znát způsob, jakým Git jednotlivé operace provádí.
 
-Dokumentace příkazu \texttt{git rebase} popisuje interaktivní rebase z pohledu uživatele a přirovnává přehrávání jednotlivých commitů k opakovanému provádění operace \texttt{git cherry-pick} \cite{git-rebase-255}.
-Podrobnosti důležité pro návrh aplikace jsme proto ověřili také přímo ve zdrojovém kódu Gitu ve verzi 2.55.0, zejména v souborech \texttt{builtin/rebase.c} a \texttt{sequencer.c} \cite{git-source-rebase-255,git-source-sequencer-255}.
+Dokumentace příkazu \texttt{git rebase} popisuje interaktivní rebase z pohledu uživatele a přirovnává přehrávání jednotlivých commitů k opakovanému provádění operace \texttt{git cherry-pick} \cite{git-rebase}.
+Podrobnosti důležité pro návrh aplikace jsme proto ověřili také přímo ve zdrojovém kódu Gitu ve verzi 2.55.0, zejména v souborech \texttt{builtin/rebase.c} a \texttt{sequencer.c} \cite{git-source-rebase,git-source-sequencer}.
 
 \section{Průběh interaktivního rebase v Gitu}
 \label{sec:rebase-flow}
@@ -22,23 +22,23 @@ Podrobnosti důležité pro návrh aplikace jsme proto ověřili také přímo v
 \subsection{Zahájení a příprava souboru \texttt{todo}}
 
 Zahájení interaktivního rebase je ve zdrojovém kódu Gitu implementováno ve funkci \texttt{do\_interactive\_rebase} v souboru \texttt{builtin/rebase.c}.
-Funkce nejprve určí rozsah commitů, které mají být přehrány, a zavolá funkci \texttt{sequencer\_make\_script} ze souboru \texttt{sequencer.c}.
+Funkce nejprve určí rozsah commitů, které mají být přehrány, a zavolá funkci \path{sequencer_make_script} ze souboru \texttt{sequencer.c}.
 Ta na základě zadaného rozsahu a příznaků operace vytvoří výchozí obsah seznamu \texttt{todo}.
 
 Následně funkce \texttt{init\_basic\_state} vytvoří adresář \texttt{rebase-merge} a prázdný soubor \texttt{interactive}, kterým se označuje probíhající interaktivní rebase.
-Pomocí funkce \texttt{write\_basic\_state} jsou do tohoto adresáře uloženy základní informace o operaci, například název původní větve, původní hodnota \texttt{HEAD} a commit, na který mají být změny aplikovány \cite{git-source-rebase-255}.
+Pomocí funkce \texttt{write\_basic\_state} jsou do tohoto adresáře uloženy základní informace o operaci, například název původní větve, původní hodnota \texttt{HEAD} a commit, na který mají být změny aplikovány \cite{git-source-rebase}.
 
 Další přípravu zajišťuje funkce \texttt{complete\_action} ze souboru \texttt{sequencer.c}.
-Podle použitých příznaků může upravit seznam operací, například přidat položky \texttt{update-ref} nebo \texttt{exec}, případně přeuspořádat související operace \texttt{squash} a \texttt{fixup} při použití automatického slučování commitů (\texttt{--autosquash}).
+Podle použitých příznaků může upravit seznam operací, například přidat položky \texttt{update-ref} nebo \texttt{exec}, případně přeuspořádat související operace \texttt{squash} a \texttt{fixup} při použití automatického slučování commitů (\texttt{-{}-autosquash}).
 Poté předá seznam ke zpracování funkci \texttt{edit\_todo\_list}.
 
 Upravitelný seznam je uložen v souboru \texttt{rebase-merge/git-rebase-todo} a následně otevřen v textovém editoru.
-Volbu editoru zajišťuje funkce \texttt{git\_sequence\_editor}, která postupně kontroluje proměnnou prostředí \texttt{GIT\_SEQUENCE\_EDITOR}, položku \texttt{sequence.editor} v konfiguraci a jako poslední možnost využije editor vrácený funkcí \texttt{git\_editor}.
-Po ukončení editoru se ověří jeho návratová hodnota, upravený seznam se znovu načte a zkontroluje se jeho platnost \cite{git-source-editor-255,git-source-sequencer-255}.
+Volbu editoru zajišťuje funkce \\texttt{git\_sequence\_editor}, která postupně kontroluje proměnnou prostředí \linebreak[4]\path{GIT_SEQUENCE_EDITOR}, položku \texttt{sequence.editor} v konfiguraci a jako poslední možnost využije editor vrácený funkcí \texttt{git\_editor}.
+Po ukončení editoru se ověří jeho návratová hodnota, upravený seznam se znovu načte a zkontroluje se jeho platnost \cite{git-source-editor,git-source-sequencer}.
 
 Po úspěšném zpracování seznamu Git přepne pracovní strom na cílový commit, na který mají být změny aplikovány.
 Tento krok zajišťuje funkce \texttt{checkout\_onto}.
-Následně se zavolá funkce \texttt{pick\_commits}, která postupně zpracovává jednotlivé položky seznamu \texttt{todo} \cite{git-source-sequencer-255}.
+Následně se zavolá funkce \texttt{pick\_commits}, která postupně zpracovává jednotlivé položky seznamu \texttt{todo} \cite{git-source-sequencer}.
 
 \subsection{Provádění položek ze seznamu \texttt{todo}}
 
@@ -52,16 +52,15 @@ V případě běžného přehrávání neslučovacího commitu je základem tř�
 V kontextu rebase je důležité správně chápat označení \emph{ours} a \emph{theirs}.
 Označení \emph{ours} odpovídá dosavadnímu výsledku přehrávání, který vychází z cílového commitu a již aplikovaných změn.
 Označení \emph{theirs} naopak odpovídá commitu, který se právě přehrává.
-Toto pojetí se tedy může lišit od intuitivního chápání těchto označení při běžném slučování větví \cite{git-rebase-255}.
+Toto pojetí se tedy může lišit od intuitivního chápání těchto označení při běžném slučování větví \cite{git-rebase}.
 
 Podle zvolené strategie sloučení se následně volá příslušná implementace.
 Pokud není strategie explicitně zadána, případně je zvolena strategie \texttt{ort} nebo její synonymum \texttt{recursive}, provádí se slučování přímo ve funkci \texttt{do\_recursive\_merge}.
-V Gitu 2.55.0 již označení \texttt{recursive} nepředstavuje samostatnou implementaci, ale synonymum strategie \texttt{ort}.
-Při použití jiné strategie se volá funkce \texttt{try\_merge\_command}, která spustí odpovídající externí příkaz \texttt{git merge-<strategie>} \cite{git-source-sequencer-255,git-rebase-255}.
+Při použití jiné strategie se volá funkce \texttt{try\_merge\_command}, která spustí odpovídající externí příkaz \texttt{git merge-<strategie>} \cite{git-source-sequencer,git-rebase}.
 
 Pokud je povolen přechod typu \emph{fast-forward} a rodič přehrávaného commitu odpovídá aktuálnímu \texttt{HEAD}, lze sloučení vynechat.
 Git v takovém případě pouze posune \texttt{HEAD} na přehrávaný commit.
-Pokud se změny nepodaří sloučit automaticky, funkce \texttt{do\_pick\_commit} oznámí chybu a provádění rebase se pozastaví, aby uživatel mohl konflikt vyřešit \cite{git-source-sequencer-255,git-rebase-255}.
+Pokud se změny nepodaří sloučit automaticky, funkce \texttt{do\_pick\_commit} oznámí chybu a provádění rebase se pozastaví, aby uživatel mohl konflikt vyřešit \cite{git-source-sequencer,git-rebase}.
 
 \subsection{Akce \texttt{squash} a \texttt{fixup}}
 
@@ -71,12 +70,12 @@ Samotné sloučení změn probíhá obdobně jako u akce \texttt{pick}, jen se l
 Při zpracování těchto akcí Git průběžně připravuje zprávu výsledného commitu.
 K tomuto účelu využívá mimo jiné soubory \texttt{rebase-merge/message-squash} a \texttt{rebase-merge/message-fixup}.
 První z nich uchovává podklady pro sestavení kombinované zprávy, zatímco druhý slouží k uchování původní zprávy upravovaného commitu v případě řady tvořené běžnými akcemi \texttt{fixup}.
-O tom, zda je aktuální položka poslední v řadě akcí \texttt{squash} a \texttt{fixup}, rozhoduje funkce \texttt{is\_final\_fixup} \cite{git-source-sequencer-255}.
+O tom, zda je aktuální položka poslední v řadě akcí \texttt{squash} a \texttt{fixup}, rozhoduje funkce \texttt{is\_final\_fixup} \cite{git-source-sequencer}.
 
 Při použití akce \texttt{squash} se zprávy slučovaných commitů zahrnou do návrhu výsledné zprávy.
 Git proto při dokončování této řady otevře editor, ve kterém může uživatel výslednou zprávu upravit.
 Naproti tomu běžná akce \texttt{fixup} zprávu přidávaného commitu do výsledné zprávy nezahrnuje a zachovává zprávu původního commitu.
-Tento rozdíl odpovídá také popisu interaktivního rebase v dokumentaci Gitu \cite{git-rebase-255}.
+Tento rozdíl odpovídá také popisu interaktivního rebase v dokumentaci Gitu \cite{git-rebase}.
 
 Akce \texttt{fixup} má dvě varianty:
 \begin{itemize}
@@ -85,7 +84,7 @@ Akce \texttt{fixup} má dvě varianty:
 \end{itemize}
 
 Obě varianty tedy mění způsob získání výsledné zprávy, nikoliv způsob aplikace změn souborů.
-Pokud se v řadě nachází více akcí \texttt{fixup -c}, použije se zpráva poslední z nich \cite{git-rebase-255,git-source-sequencer-255}.
+Pokud se v řadě nachází více akcí \texttt{fixup -c}, použije se zpráva poslední z nich \cite{git-rebase,git-source-sequencer}.
 
 \subsection{Ostatní akce}
 
@@ -93,7 +92,7 @@ Ostatní akce ze seznamu \texttt{todo} se ve funkci \texttt{pick\_commits} zprac
 Akce \texttt{exec} spustí zadaný příkaz.
 Po jeho provedení Git zkontroluje návratovou hodnotu a také to, zda příkaz nezanechal změny v indexu nebo pracovním adresáři.
 Pokud příkaz skončí chybou nebo po jeho dokončení zůstanou v repozitáři neuložené změny, provádění rebase se pozastaví.
-Po odstranění problému, případně po uložení změn, lze pokračovat příkazem \texttt{git rebase -{}-continue} \cite{git-source-sequencer-255,git-rebase-255}.
+Po odstranění problému, případně po uložení změn, lze pokračovat příkazem \texttt{git rebase -{}-continue} \cite{git-source-sequencer,git-rebase}.
 
 Akce \texttt{drop} přeskočí odpovídající commit, takže jeho změny nejsou do výsledné historie zahrnuty.
 Akce \texttt{break} naopak pozastaví provádění rebase na aktuálním stavu, aniž by aplikovala další commit.
@@ -102,12 +101,12 @@ Interaktivní rebase umožňuje také zachovat slučovací commity, a tím i pů
 Ve výchozím nastavení jsou slučovací commity ze seznamu vynechány a výsledná historie je lineární.
 Zachování větvení lze vyžádat příznakem \texttt{-{}-rebase-merges} nebo konfigurační položkou \texttt{rebase.rebaseMerges}.
 Při tomto režimu se mění generování seznamu \texttt{todo}, který kromě běžných akcí může obsahovat také příkazy \texttt{label}, \texttt{reset} a \texttt{merge}.
-Samotnou operaci sloučení při zpracování příkazu \texttt{merge} zajišťuje funkce \texttt{do\_merge} \cite{git-rebase-255,git-source-sequencer-255}.
+Samotnou operaci sloučení při zpracování příkazu \texttt{merge} zajišťuje funkce \texttt{do\_merge} \cite{git-source-sequencer}.
 
 Samostatnou akcí je také \texttt{update-ref}, která slouží k aktualizaci referencí na přepisované commity.
 Do seznamu ji Git může automaticky vložit při použití příznaku \texttt{-{}-update-refs} nebo konfigurační položky \texttt{rebase.updateRefs}.
 Tato akce nesouvisí přímo se zachováním slučovacích commitů a může se proto objevit i při rebase lineární historie.
-Aktualizují se jí zejména větve ukazující na přepisované commity \cite{git-rebase-255}.
+Aktualizují se jí zejména větve ukazující na přepisované commity \cite{git-rebase}.
 
 Z hlediska predikce konfliktů je podstatné, že při běžném lineárním rebase vznikají konflikty při aplikaci jednotlivých commitů prostřednictvím funkce \texttt{do\_pick\_commit}.
 Při použití režimu \texttt{-{}-rebase-merges} mohou vzniknout také při zpracování akce \texttt{merge}, kterou provádí funkce \texttt{do\_merge}.
@@ -115,7 +114,7 @@ Při použití režimu \texttt{-{}-rebase-merges} mohou vzniknout také při zpr
 \section{Rozsah podpory aplikace}
 \label{sec:scope}
 
-Navrhovaná aplikace se zaměřuje na rebase lineární historie, tedy na operaci prováděnou bez příznaku \texttt{--rebase-merges} a bez jeho aktivace prostřednictvím konfigurace \texttt{rebase.rebaseMerges}.
+Navrhovaná aplikace se zaměřuje na rebase lineární historie, tedy na operaci prováděnou bez příznaku \texttt{-{}-rebase-merges} a bez jeho aktivace prostřednictvím konfigurace \texttt{rebase.rebaseMerges}.
 Nepodporuje proto slučovací commity ani akce \texttt{label}, \texttt{reset} a \texttt{merge}, které se používají při zachování větvení historie.
 
 Aplikace dále nepodporuje akci \texttt{update-ref}.
