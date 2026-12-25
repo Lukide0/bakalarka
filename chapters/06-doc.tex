@@ -78,9 +78,22 @@ Po nastavení jedné z těchto možností Git při spuštění interaktivního r
 \section{Přizpůsobení}
 \label{sec:preferences}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{img/png/app_preferences_menu.png}
+    \caption{Položka nabídky pro otevření nastavení aplikace.}
+\end{figure}
+
 Aplikace umožňuje přizpůsobit vzhled, klávesové zkratky a způsob řešení konfliktů.
 Nastavení je dostupné v horní nabídce pod položkou \texttt{Edit > Preferences}.
 Po jejím výběru se otevře okno se třemi záložkami: \emph{Colors}, \emph{Keyboard shortcuts} a \emph{Conflict}.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{img/png/app_preferences_colors.png}
+    \caption{Záložka \emph{Colors} v nastavení aplikace.}
+\end{figure}
 
 V záložce \emph{Colors} lze upravit barvy používané v jednotlivých částech aplikace.
 Barva \emph{highlight color} se používá ke zvýraznění vybraného textu v zobrazení diffu a aktuálně vybrané položky plánu.
@@ -104,6 +117,12 @@ Ostatní nastavení jsou rozdělena podle oblasti použití:
         \end{itemize}
 \end{itemize}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{img/png/app_preferences_shortcuts.png}
+    \caption{Záložka \emph{Keyboard shortcuts} v nastavení aplikace.}
+\end{figure}
+
 V záložce \emph{Keyboard shortcuts} lze upravit klávesové zkratky jednotlivých akcí.
 Každá přiřazená klávesová zkratka musí být jedinečná.
 Není však nutné přiřadit klávesovou zkratku ke každé dostupné akci.
@@ -115,6 +134,13 @@ Mezi dostupné akce patří:
     \item \texttt{actions.change\_type} -- změní typ vybrané položky na následující dostupný typ.
     \item \texttt{actions.change\_<NAME>} -- změní typ vybrané položky přímo na typ určený hodnotou \texttt{<NAME>}.
 \end{itemize}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{img/png/app_preferences_conflict.png}
+    \caption{Záložka \emph{Conflict} v nastavení aplikace.}
+\end{figure}
 
 V záložce \emph{Conflict} lze nastavit externí editor, který se otevře po stisknutí tlačítka \emph{Open in editor} při řešení konfliktu.
 Pro jeho nastavení je potřeba zadat cestu ke spustitelnému programu a případné argumenty příkazového řádku.
@@ -157,6 +183,7 @@ Zvolený styl se použije při přípravě souborů pro řešení konfliktů.
 
 Uživatelské rozhraní aplikace je rozděleno do tří hlavních částí.
 V levé části aplikace je kromě plánu zobrazen také náhled původní a výsledné historie.
+Původní historie lze zobrazit pomocí \texttt{View > Show old commits}
 Výsledná historie znázorňuje předpokládaný stav historie repozitáře po provedení upraveného plánu a slouží pouze k informativnímu nahlédnutí.
 Identifikátory commitů v tomto zobrazení se nemusí shodovat s identifikátory commitů, které vzniknou při skutečném provedení rebase.
 
@@ -166,6 +193,12 @@ Pokud při jejím vyhodnocení vznikne konflikt, zobrazí se zde i seznam konfli
 V dolním panelu jsou uvedeny informace o commitu spojeném s vybranou akcí.
 
 \section{Editování plánu}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/png/app_states_arrows.png}
+    \caption{Stavy jednotlivých akcí a jejich význam.}
+\end{figure}
 
 Plán lze upravovat pomocí myši nebo pomocí klávesových zkratek, které lze nastavit v sekci \ref{sec:preferences}.
 Plán se nachází v levé části aplikace a obsahuje jednotlivé akce spolu s jejich zkrácenými zprávami commitů.
@@ -202,6 +235,12 @@ Pro rozdělení je potřeba vybrat řádky změn, které mají být přesunuty d
 Po kliknutí pravým tlačítkem se otevře kontextové menu, které nabízí několik možností práce s výběrem.
 Pokud má být vybrán pouze jeden řádek, není nutné jej předem označovat.
 Stačí otevřít kontextové menu a zvolit položku \emph{Select line}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/png/app_split_menu.png}
+    \caption{Výběr řádků změn určených k rozdělení commitu.}
+\end{figure}
 
 Menu obsahuje následující položky:
 
