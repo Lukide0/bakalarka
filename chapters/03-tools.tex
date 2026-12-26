@@ -190,6 +190,22 @@ Některé umožňují také vracení provedených operací, například LazyGit 
 Z hlediska předcházení konfliktním situacím jsou zajímavé především GitLens a GitKraken Desktop, které nabízejí prediktivní detekci potenciálních konfliktů ještě před zahájením některých operací.
 Tyto funkcionality však mají odlišný účel a neposkytují obecnou simulaci libovolně upravené posloupnosti operací nad commity.
 
-Z porovnání vybraných nástrojů vyplývá, že jednotlivé aplikace pokrývají řadu dílčích požadavků na práci s historií, ale liší se v možnostech jejich kombinace.
-Možnost simulovat upravenou posloupnost operací interaktivního rebase, předem identifikovat vznikající konflikty a následně s nimi pracovat proto představuje oblast, na kterou se zaměřuje tato práce.
+\section{Požadavky}
 
+Z porovnání vybraných nástrojů vyplývá, že jednotlivé aplikace pokrývají řadu dílčích požadavků na práci s historií commitů, ale liší se v jejich kombinace.
+Navrhovaná aplikace proto nemá nahrazovat stávající nástroje Gitu ani znovu implementovat všechny jejich funkcionality.
+Jejím cílem je doplnit je o specializované prostředí pro úpravu a simulaci plánu interaktivního rebase.
+Uživatel tak bude moci před skutečným provedením navržených změn odhalit potenciální konflikty a připravit jejich řešení, čímž se sníží riziko neočekávaného přerušení rebase.
+
+Na základě analýzy lze stanovit následující uživatelské požadavky:
+\begin{itemize}
+    \item Uživatel musí mít možnost otevřít repozitář, ve kterém byl interaktivní rebase přerušen, a upravit zbývající plán uložený v souboru \texttt{todo}.
+    \item Aplikaci musí být možné nastavit jako editor sekvence systému Git.
+        Při spuštění interaktivního rebase tak Git otevře aplikaci a předá jí vytvořený plán instrukcí.
+    \item Aplikace musí podporovat základní instrukce interaktivního rebase, konkrétně \texttt{pick}, \texttt{reword}, \texttt{drop}, \texttt{fixup} a \texttt{squash}.
+    \item Uživatel musí mít možnost měnit pořadí instrukcí a jejich typ.
+    \item Uživatel musí mít možnost prohlížet změny zavedené jednotlivými commity a rozdělovat commity na více neprázdných commitů.
+    \item Aplikace musí umožňovat simulaci upraveného plánu, detekci potenciálních konfliktů a jejich řešení ještě před skutečným provedením rebase.
+        Řešení konfliktů musí být možné provést bez nutnosti předem vykonat předchozí instrukce přímo v původním repozitáři.
+    \item Uživatel musí mít možnost upravovat zprávy jednotlivých commitů přímo v aplikaci.
+\end{itemize}
