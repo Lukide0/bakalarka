@@ -79,7 +79,7 @@
 \usepackage{float}
 \usepackage{tabularx}
 \usepackage{array}
-\usepackage{url}
+% \usepackage{url}
 
 % Balíček hyperref, kterým jdou vyrábět klikací odkazy v PDF,
 % ale hlavně ho používáme k uložení metadat do PDF (včetně obsahu).
@@ -121,6 +121,12 @@
 
 % Z tohoto souboru se načítají položky bibliografie
 \addbibresource{literatura.bib}
+
+\AtBeginBibliography{%
+    \setlength{\emergencystretch}{1em}%
+}
+
+\usepackage{xurl}
 
 % Definice různých užitečných maker (viz popis uvnitř souboru)
 \input macros.tex
