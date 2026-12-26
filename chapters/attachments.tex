@@ -1,0 +1,98 @@
+\chapter{Přílohy}
+
+\section{Organizace práce}
+
+Struktura práce je znázorněna následujícím stromem:
+
+\begin{figure}[H]
+    \renewcommand*{\DTstyle}[1]{\texttt{#1}\hfill}
+    \renewcommand*\DTstylecomment{\footnotesize\rmfamily\itshape}
+    \centering
+    \begingroup
+    \newcommand{\dc}[1]{\DTcomment{#1}}
+    \dirtree{%
+    .1 project/.
+    .2 cmake/\dc{konfigurační soubory pro CMake}.
+    .2 docs/.
+    .2 include/\dc{hlavičkové soubory}.
+    .3 app/\dc{aplikační vrstva propojující \texttt{core/} s Qt}.
+    .4 conflict/.
+    .4 rebase/.
+    .3 core/\dc{základní funkcionality nezávislé na Qt}.
+    .4 action/\dc{zpracování instrukcí ze souboru \texttt{todo}}.
+    .4 conflict/.
+    .4 git/\dc{práce s repozitářem prostřednictvím libgit2}.
+    .4 patch/\dc{rozdělování commitů}.
+    .4 rebase/\dc{analýza a simulace plánu}.
+    .3 gui/\dc{grafické uživatelské rozhraní}.
+    .4 git/.
+    .4 rebase/.
+    .4 style/.
+    .4 widget/.
+    .3 logging/.
+    .3 state/\dc{načítání a ukládání stavu aplikace do souboru}.
+    .3 utils/.
+    .2 resources/\dc{zdroje používané aplikací}.
+    .3 fonts/.
+    .3 icons/.
+    .3 styles/.
+    .2 src/\dc{implementace odpovídající struktuře \texttt{include/}}.
+    .2 tools/\dc{šablony pomocných skriptů, z nichž CMake generuje výsledné skripty}.
+    .2 CMakeLists.txt.
+    .2 CMakePresets.json.
+    }
+    \endgroup
+    \caption{Zjednodušená struktura zdrojového projektu.}
+    \label{fig:source-structure}
+\end{figure}
+
+\section{Přehled důležitých souborů}
+
+Pro bližší představu o organizaci zdrojového kódu jsou v tabulce \ref{tab:source-files} uvedeny vybrané soubory, které implementují hlavní funkcionality aplikace.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{
+        @{}
+        >{\raggedright\arraybackslash}p{0.43\textwidth}
+        X
+        @{}
+    }
+        \toprule
+        Soubor & Odpovědnost \\
+        \midrule
+        \path{src/main.cpp}
+        & Vstupní bod aplikace. \\
+
+        \path{src/App.cpp}
+        & Implementace hlavní aplikační třídy. \\
+
+        \path{src/app/rebase/RebaseController.cpp}
+        & Správa plánu interaktivního rebase a koordinace jeho simulace. \\
+        
+        \path{src/app/conflict/ConflictCheckout.cpp}
+        & Vytváření a správa \texttt{git worktree} s konflikty. \\
+
+        \path{src/core/rebase/RebasePlan.cpp}
+        & Reprezentace a správa plánu interaktivního rebase. \\
+
+        \path{src/core/rebase/RebaseAnalyzer.cpp}
+        & Analýza plánu a vyhodnocování jeho jednotlivých kroků. \\
+
+        \path{src/core/git/RepoSession.cpp}
+        & Práce s repozitářem prostřednictvím knihovny libgit2. \\
+
+        \path{src/core/patch/PatchSplitter.cpp}
+        & Rozdělování změn do více commitů. \\
+
+        \path{src/gui/rebase/RebaseViewWidget.cpp}
+        & Hlavní grafický prvek obsahující plán interaktivního rebase. \\
+
+        \bottomrule
+    \end{tabularx}
+    \caption{Přehled vybraných zdrojových souborů a jejich odpovědností.}
+    \label{tab:source-files}
+\end{table}
+
